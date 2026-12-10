@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rumo à Nomeação</title>
+<meta name="theme-color" content="#0f3d5e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rumo">
+<style>
+:root{--bg:#f3f6f9;--card:#fff;--tx:#17212b;--mut:#64748b;--pri:#0f3d5e;--ac:#14a37f;--warn:#d97706;--bad:#dc2626;--bd:#e2e8f0;--r:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:84px;font-size:15px}
+header{background:var(--pri);color:#fff;padding:14px 16px calc(14px) ;padding-top:calc(14px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;font-weight:700}
+header small{display:block;font-size:12px;opacity:.8;font-weight:400}
+.hbtn{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:10px;padding:8px 10px;font-size:14px}
+main{padding:14px;max-width:640px;margin:0 auto}
+.card{background:var(--card);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card h2{font-size:15px;margin-bottom:10px;color:var(--pri)}
+.row{display:flex;gap:8px;align-items:center}
+.sp{justify-content:space-between}
+.mut{color:var(--mut);font-size:13px}
+.blk{border:1px solid var(--bd);border-left:5px solid var(--ac);border-radius:10px;padding:10px;margin-bottom:8px}
+.blk b{font-size:15px}
+.btn{border:0;border-radius:10px;padding:9px 12px;font-size:14px;font-weight:600;background:var(--pri);color:#fff}
+.btn.sec{background:#e8eef4;color:var(--pri)}
+.btn.ok{background:var(--ac)}
+.btn.bad{background:#fde8e8;color:var(--bad)}
+.btn.sm{padding:6px 9px;font-size:13px}
+.btn.full{width:100%;margin-top:8px}
+.chip{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;background:#e8eef4;color:var(--pri);margin:2px 4px 2px 0}
+.chip.g{background:#dcf5ec;color:#0b7a5c}.chip.y{background:#fef3c7;color:#92400e}.chip.r{background:#fde8e8;color:#b91c1c}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--bd);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;border:0;background:none;padding:9px 0 8px;font-size:11px;color:var(--mut)}
+nav button span{display:block;font-size:20px;margin-bottom:2px}
+nav button.on{color:var(--pri);font-weight:700}
+input,select,textarea{width:100%;padding:9px;border:1px solid var(--bd);border-radius:9px;font-size:15px;background:#fff;color:var(--tx)}
+label{font-size:12px;color:var(--mut);display:block;margin:8px 0 3px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bar{height:9px;background:#e8eef4;border-radius:9px;overflow:hidden;margin:5px 0}
+.bar i{display:block;height:100%;background:var(--ac);border-radius:9px}
+.big{font-size:26px;font-weight:800;color:var(--pri)}
+.timer{font-size:40px;font-weight:800;text-align:center;color:var(--pri);font-variant-numeric:tabular-nums;margin:8px 0}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.modal.on{display:flex}
+.sheet{background:#fff;width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:16px;max-height:90vh;overflow:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.sheet h3{margin-bottom:6px;color:var(--pri)}
+.alert{background:#fff7e6;border:1px solid #fde3a7;color:#7c4a03;border-radius:10px;padding:10px;font-size:13px;margin-bottom:10px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{border:1px solid var(--bd);background:#fff;border-radius:20px;padding:6px 11px;font-size:13px;color:var(--mut)}
+.tabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.li{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--bd);gap:8px}
+.li:last-child{border-bottom:0}
+footer{text-align:center;font-size:11px;color:#94a3b8;margin:18px 0 8px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:#94a3b8;margin-right:5px}
+.dot.on{background:var(--ac)}.dot.err{background:var(--bad)}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#17212b;color:#fff;padding:9px 14px;border-radius:10px;font-size:13px;opacity:0;transition:.3s;z-index:30;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="hTitulo">Rumo à Nomeação</h1><small id="hSub"></small></div>
+  <button class="hbtn" onclick="abrirConfig()">⚙️</button>
+</header>
+<main id="app"></main>
+<footer>Desenvolvido por Josué Silveira</footer>
+<nav id="nav"></nav>
+<div class="modal" id="modal" onclick="if(event.target===this)fecharModal()"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== CONFIG ===================== */
+const SB_URL='https://tzbmbfhzgyjosjbfamew.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR6Ym1iZmh6Z3lqb3NqYmZhbWV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MDUxOTEsImV4cCI6MjExMjQ4MTE5MX0.4xCy_wOxg0pNle4juct1TJmUNm2dAKVt48DPR9N0FiU';
+const DIAS=['dom','seg','ter','qua','qui','sex','sab'];
+const DIAS_N={dom:'Domingo',seg:'Segunda',ter:'Terça',qua:'Quarta',qui:'Quinta',sex:'Sexta',sab:'Sábado'};
+const BLOCO=30; // minutos por bloco do ciclo
+
+/* ===================== TRILHAS ===================== */
+// [nome, peso 1-5, teórica? (boa para áudio)]
+const TRILHAS={
+ base:{nome:'Base comum – nível médio',m:[['Língua Portuguesa',5,0],['Raciocínio Lógico e Matemática',4,0],['Informática',3,1],['Direito Constitucional',3,1],['Direito Administrativo',3,1],['Ética no Serviço Público',1,1],['Atualidades',1,1]]},
+ inss:{nome:'INSS – Técnico do Seguro Social',m:[['Língua Portuguesa',4,0],['Raciocínio Lógico',2,0],['Informática',2,1],['Direito Constitucional',2,1],['Direito Administrativo',2,1],['Direito Previdenciário',5,1],['Lei 8.112/90',2,1],['Ética no Serviço Público',1,1]]},
+ banco:{nome:'Bancária – BB / Caixa / BNB',m:[['Língua Portuguesa',4,0],['Matemática e Raciocínio Lógico',3,0],['Matemática Financeira',3,0],['Conhecimentos Bancários',4,1],['Vendas e Negociação',2,1],['Informática',2,1],['Atualidades do Mercado Financeiro',1,1],['Redação',2,0]]},
+ federal:{nome:'Administrativa federal – CNU / PRF / Agências',m:[['Língua Portuguesa',4,0],['Raciocínio Lógico',3,0],['Informática',2,1],['Direito Constitucional',3,1],['Direito Administrativo',3,1],['Lei 8.112/90',2,1],['Administração Pública',3,1],['Arquivologia',2,1],['Ética no Serviço Público',1,1]]},
+ fisio:{nome:'Fisioterapeuta – nível superior',m:[['Conhecimentos Específicos de Fisioterapia',5,1],['Legislação do SUS',4,1],['Saúde Pública',3,1],['Língua Portuguesa',3,0],['Ética e Código Profissional (COFFITO)',2,1],['Redação',2,0]]}
+};
+
+/* ===================== EDITAIS (varredura dez/2026) ===================== */
+const EDITAIS_INI=[
+ {orgao:'INSS',cargo:'Técnico do Seguro Social',nivel:'Médio',situacao:'Solicitado',vagas:'8.501 pedidas',banca:'A definir (última: Cebraspe 2022)',redacao:'nao',salario:'R$ 6.355',quem:'ambos',obs:'Sem autorização oficial ainda. Prova de 2022 só objetiva. Melhor encaixe para quem não quer redação.'},
+ {orgao:'CNU 3 (Governo Federal)',cargo:'Blocos de nível médio',nivel:'Médio',situacao:'Previsto 2027',vagas:'2 a 3 mil (total)',banca:'A definir',redacao:'verificar',salario:'Varia',quem:'ambos',obs:'Depende do Orçamento 2027. Conferir no edital se o bloco de nível médio terá discursiva.'},
+ {orgao:'PRF',cargo:'Agente Administrativo',nivel:'Médio',situacao:'Solicitado',vagas:'264 pedidas',banca:'A definir',redacao:'verificar',salario:'R$ 5.173',quem:'ambos',obs:''},
+ {orgao:'ANAC',cargo:'Técnico Administrativo',nivel:'Médio',situacao:'Solicitado',vagas:'A definir',banca:'A definir',redacao:'verificar',salario:'R$ 7.648',quem:'ambos',obs:'Agências reguladoras costumam ter lotação em Brasília/capitais.'},
+ {orgao:'ANA',cargo:'Técnico Administrativo',nivel:'Médio',situacao:'Solicitado',vagas:'A definir',banca:'A definir',redacao:'verificar',salario:'R$ 8.260',quem:'ambos',obs:''},
+ {orgao:'Banco Central',cargo:'Técnico',nivel:'Médio',situacao:'Autorizado',vagas:'50',banca:'A definir',redacao:'verificar',salario:'Ver edital',quem:'ambos',obs:'Edital previsto até 03/01/2027. Concorrência alta.'},
+ {orgao:'BNB (Banco do Nordeste)',cargo:'Analista Bancário I',nivel:'Médio',situacao:'Possível 2027',vagas:'~400',banca:'A definir (última: Cesgranrio)',redacao:'sim',salario:'R$ 3.788 (30h)',quem:'patricia',obs:'Sede em Fortaleza. 2024 teve redação eliminatória.'},
+ {orgao:'Banco do Brasil',cargo:'Escriturário',nivel:'Médio',situacao:'Esperado 2027',vagas:'A definir',banca:'A definir',redacao:'sim',salario:'Ver edital',quem:'patricia',obs:'Costuma ter redação.'},
+ {orgao:'Caixa',cargo:'Técnico Bancário',nivel:'Médio',situacao:'Previsto 2027',vagas:'A definir',banca:'A definir',redacao:'sim',salario:'R$ 3.762',quem:'patricia',obs:'Costuma ter redação.'},
+ {orgao:'ALECE (Assembleia do CE)',cargo:'Técnico Legislativo',nivel:'Médio',situacao:'Previsto no PLOA 2027',vagas:'A definir',banca:'A definir',redacao:'verificar',salario:'Ver edital',quem:'ambos',obs:'Fica em Fortaleza.'},
+ {orgao:'Prefeituras / EBSERH / SESA-CE',cargo:'Fisioterapeuta',nivel:'Superior',situacao:'Monitorar',vagas:'—',banca:'—',redacao:'verificar',salario:'—',quem:'patricia',obs:'Acompanhar editais de saúde no CE e hospitais universitários.'}
+];
+
+/* ===================== ESTADO ===================== */
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+function hojeISO(d=new Date()){const z=new Date(d.getTime()-d.getTimezoneOffset()*60000);return z.toISOString().slice(0,10)}
+function somaDias(iso,n){const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return hojeISO(d)}
+function materiasDe(trilha){return TRILHAS[trilha].m.map(([nome,peso,teo])=>({id:uid(),nome,peso,nivel:1,teorica:!!teo,link:''}))}
+function perfilPadrao(nome,trilha,horas,audio){return{nome,trilha,horas,audio,materias:materiasDe(trilha),sessoes:[],revisoes:[],cicloPos:0,metaQuestoes:60,upd:0}}
+function estadoPadrao(){return{
+ perfis:{
+  josue:perfilPadrao('Josué','base',{dom:120,seg:60,ter:60,qua:60,qui:60,sex:60,sab:120},{dom:0,seg:120,ter:120,qua:120,qui:120,sex:120,sab:0}),
+  patricia:perfilPadrao('Patrícia','base',{dom:120,seg:60,ter:60,qua:60,qui:60,sex:60,sab:120},{dom:0,seg:0,ter:0,qua:0,qui:0,sex:0,sab:0})
+ },
+ editais:EDITAIS_INI.map(e=>({id:uid(),prova:'',link:'',...e})),editaisUpd:0}}
+let S;try{S=JSON.parse(localStorage.getItem('rumo_estado'))}catch(e){}
+if(!S||!S.perfis)S=estadoPadrao();
+let EU=localStorage.getItem('rumo_eu')||'';
+let CODIGO=localStorage.getItem('rumo_codigo')||'casal-silveira';
+let ABA='hoje';
+const P=()=>S.perfis[EU];
+
+function salvar(oque='perfil'){
+ if(oque==='perfil'&&EU)P().upd=Date.now();
+ if(oque==='editais')S.editaisUpd=Date.now();
+ localStorage.setItem('rumo_estado',JSON.stringify(S));
+ agendarSync();
+}
+
+/* ===================== SYNC SUPABASE ===================== */
+let syncStatus='',syncT=null;
+const H={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'};
+function agendarSync(){clearTimeout(syncT);syncT=setTimeout(sincronizar,1500)}
+async function sincronizar(manual){
+ if(!navigator.onLine){syncStatus='offline';cabecalho();return}
+ try{
+  const r=await fetch(`${SB_URL}/rest/v1/estudos_sync?id=eq.${encodeURIComponent(CODIGO)}&select=dados`,{headers:H});
+  if(!r.ok)throw new Error(r.status);
+  const arr=await r.json();
+  let mudouLocal=false,precisaEnviar=!arr.length;
+  if(arr.length){
+   const R=arr[0].dados||{};
+   for(const k of ['josue','patricia']){
+    const rp=R.perfis&&R.perfis[k],lp=S.perfis[k];
+    if(rp&&(rp.upd||0)>(lp.upd||0)){S.perfis[k]=rp;mudouLocal=true}
+    else if(!rp||(lp.upd||0)>(rp.upd||0))precisaEnviar=true;
+   }
+   if((R.editaisUpd||0)>(S.editaisUpd||0)&&R.editais){S.editais=R.editais;S.editaisUpd=R.editaisUpd;mudouLocal=true}
+   else if((S.editaisUpd||0)>(R.editaisUpd||0))precisaEnviar=true;
+  }
+  if(mudouLocal){localStorage.setItem('rumo_estado',JSON.stringify(S));render()}
+  if(precisaEnviar){
+   const w=await fetch(`${SB_URL}/rest/v1/estudos_sync`,{method:'POST',headers:{...H,Prefer:'resolution=merge-duplicates'},body:JSON.stringify({id:CODIGO,dados:S,atualizado_em:new Date().toISOString()})});
+   if(!w.ok)throw new Error(w.status);
+  }
+  syncStatus='ok';if(manual)toast('Sincronizado ✓');
+ }catch(e){syncStatus='erro';if(manual)toast('Falha ao sincronizar');}
+ cabecalho();
+}
+window.addEventListener('online',()=>sincronizar());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sincronizar()});
+
+/* ===================== MOTOR DO CICLO ===================== */
+function desempenho(p,mid){let q=0,a=0,min=0;for(const s of p.sessoes)if(s.materiaId===mid){q+=+s.questoes||0;a+=+s.acertos||0;min+=+s.min||0}return{q,a,min,pct:q?Math.round(a*100/q):null}}
+function minutosSemana(p){return DIAS.reduce((t,d)=>t+(+p.horas[d]||0),0)}
+function montarCiclo(p){
+ const ms=p.materias.filter(m=>m.peso>0);if(!ms.length)return[];
+ const total=Math.max(BLOCO,minutosSemana(p));
+ const nBlocos=Math.max(ms.length,Math.round(total/BLOCO));
+ const score=ms.map(m=>{const d=desempenho(p,m.id);let f=1+(5-m.nivel)*0.25;if(d.q>=20){if(d.pct<60)f*=1.25;else if(d.pct>=80)f*=0.8}return m.peso*f});
+ const soma=score.reduce((a,b)=>a+b,0);
+ const rest=ms.map((m,i)=>({id:m.id,n:Math.max(1,Math.round(nBlocos*score[i]/soma))}));
+ const ciclo=[];let ant=null;
+ while(rest.some(r=>r.n>0)){
+  const cand=rest.filter(r=>r.n>0).sort((a,b)=>b.n-a.n);
+  const esc=cand.find(r=>r.id!==ant)||cand[0];
+  ciclo.push(esc.id);esc.n--;ant=esc.id;
+ }
+ return ciclo;
+}
+function mat(p,id){return p.materias.find(m=>m.id===id)}
+function sugestao(m){
+ if(!m)return'';
+ if(m.nome==='Redação')return'Escreva 1 texto ou corrija um anterior';
+ if(m.nivel<=2)return'Aula/PDF (20 min) + 10 questões fáceis';
+ if(m.nivel===3)return'Revisão rápida + 15 questões';
+ return'Só questões (20+) e revisão dos erros';
+}
+function minFeitosHoje(p){const h=hojeISO();return p.sessoes.filter(s=>s.data===h&&s.tipo!=='audio').reduce((t,s)=>t+(+s.min||0),0)}
+function proximaTeorica(p,ciclo){for(let i=0;i<ciclo.length;i++){const m=mat(p,ciclo[(p.cicloPos+i)%ciclo.length]);if(m&&m.teorica)return m}return p.materias.find(m=>m.teorica)}
+
+/* ===================== UI BASE ===================== */
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2000)}
+function abrirModal(html){document.getElementById('sheet').innerHTML=html;document.getElementById('modal').classList.add('on')}
+function fecharModal(){document.getElementById('modal').classList.remove('on')}
+function cabecalho(){
+ const p=P();
+ document.getElementById('hSub').innerHTML=p?`<span class="dot ${syncStatus==='ok'?'on':syncStatus==='erro'?'err':''}"></span>${esc(p.nome)} · ${esc(TRILHAS[p.trilha]?.nome||'Personalizada')}`:'';
+}
+const ABAS=[['hoje','📅','Hoje'],['materias','📚','Matérias'],['rotina','⏰','Rotina'],['semana','📈','Semana'],['editais','📰','Editais']];
+function render(){
+ if(!EU){telaPerfil();return}
+ document.getElementById('nav').innerHTML=ABAS.map(([k,i,n])=>`<button class="${ABA===k?'on':''}" onclick="ABA='${k}';render();scrollTo(0,0)"><span>${i}</span>${n}</button>`).join('');
+ cabecalho();
+ ({hoje:telaHoje,materias:telaMaterias,rotina:telaRotina,semana:telaSemana,editais:telaEditais})[ABA]();
+}
+function telaPerfil(){
+ document.getElementById('nav').innerHTML='';
+ document.getElementById('app').innerHTML=`<div class="card"><h2>Quem está usando este celular?</h2>
+ <p class="mut" style="margin-bottom:10px">Cada um tem rotina, matérias e progresso próprios. Os dois se veem na aba Semana.</p>
+ <button class="btn full" onclick="escolherPerfil('josue')">Sou o Josué</button>
+ <button class="btn full ok" onclick="escolherPerfil('patricia')">Sou a Patrícia</button></div>`;
+}
+function escolherPerfil(k){EU=k;localStorage.setItem('rumo_eu',k);ABA='hoje';render();sincronizar()}
+
+/* ===================== HOJE ===================== */
+let timerI=null;
+function telaHoje(){
+ const p=P(),ciclo=montarCiclo(p),d=DIAS[new Date().getDay()];
+ const disp=+p.horas[d]||0,feito=minFeitosHoje(p),resta=Math.max(0,disp-feito);
+ const nBl=Math.ceil(resta/BLOCO);
+ let blocos='';
+ if(!ciclo.length)blocos='<p class="mut">Cadastre matérias na aba Matérias.</p>';
+ else if(nBl===0)blocos=`<p class="mut">${disp?'Meta de hoje cumprida! 🎉 Se sobrar tempo, faça o próximo bloco.':'Hoje está marcado como folga.'}</p>`;
+ const mostrar=Math.max(nBl,ciclo.length&&nBl===0?1:0);
+ for(let i=0;i<mostrar&&ciclo.length;i++){
+  const m=mat(p,ciclo[(p.cicloPos+i)%ciclo.length]);if(!m)continue;
+  blocos+=`<div class="blk" style="${i?'opacity:.75':''}"><div class="row sp"><b>${esc(m.nome)}</b><span class="mut">${BLOCO} min</span></div>
+  <div class="mut" style="margin:4px 0 8px">${sugestao(m)}</div>
+  ${i===0?`<div class="row"><button class="btn sm" onclick="iniciarTimer()">▶ Iniciar</button><button class="btn ok sm" onclick="registrar({materiaId:'${m.id}',min:${BLOCO},doCiclo:1})">✓ Concluí</button><button class="btn sec sm" onclick="pular()">⏭ Pular</button>${m.link?`<a class="btn sec sm" href="${esc(m.link)}" target="_blank" style="text-decoration:none">🎬 Aula</a>`:''}</div>`:''}</div>`;
+ }
+ const revs=p.revisoes.filter(r=>!r.feita&&r.devida<=hojeISO()).sort((a,b)=>a.devida<b.devida?-1:1);
+ const aud=+p.audio[d]||0,teo=proximaTeorica(p,ciclo);
+ const t0=+localStorage.getItem('rumo_timer')||0;
+ document.getElementById('app').innerHTML=`
+ ${t0?`<div class="card"><h2>⏱️ Estudando agora</h2><div class="timer" id="tmr">00:00</div><div class="row"><button class="btn ok" style="flex:1" onclick="pararTimer()">Parar e registrar</button><button class="btn bad" onclick="cancelarTimer()">Cancelar</button></div></div>`:''}
+ <div class="card"><div class="row sp"><h2 style="margin:0">${DIAS_N[d]} · Ciclo de estudos</h2><span class="chip ${resta?'y':'g'}">${feito}/${disp} min</span></div>
+ <div class="bar"><i style="width:${disp?Math.min(100,feito*100/disp):100}%"></i></div><div style="margin-top:8px">${blocos}</div>
+ <button class="btn sec full" onclick="registrar({})">+ Registrar estudo avulso</button></div>
+ ${aud&&teo?`<div class="card"><h2>🏍️ Na moto (${aud} min)</h2>
+ <p>Sugestão: aula em <b>áudio</b> de <b>${esc(teo.nome)}</b>.</p>
+ <div class="alert" style="margin-top:8px">Só áudio, com o celular no suporte e a tela apagada. Nunca olhe a tela pilotando. Pause em corridas com trânsito pesado.</div>
+ <button class="btn sec full" onclick="registrar({materiaId:'${teo.id}',min:${Math.min(aud,60)},tipo:'audio'})">Registrar áudio ouvido</button></div>`:''}
+ <div class="card"><h2>🔁 Revisões para hoje (${revs.length})</h2>
+ ${revs.length?revs.slice(0,12).map(r=>{const m=mat(p,r.materiaId);return`<div class="li"><div><b>${esc(m?m.nome:'Matéria')}</b><div class="mut">${esc(r.assunto)} · ${r.etapa}</div></div><button class="btn ok sm" onclick="revisar('${r.id}')">✓ Revisei</button></div>`}).join(''):'<p class="mut">Nada pendente. As revisões nascem quando você registra um estudo com o assunto (1, 7 e 30 dias depois).</p>'}
+ ${revs.length>12?`<p class="mut">+${revs.length-12} pendentes</p>`:''}</div>`;
+ clearInterval(timerI);
+ if(t0){const f=()=>{const e=document.getElementById('tmr');if(!e)return clearInterval(timerI);const s=Math.floor((Date.now()-t0)/1000);e.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};f();timerI=setInterval(f,1000)}
+}
+function iniciarTimer(){localStorage.setItem('rumo_timer',Date.now());render()}
+function cancelarTimer(){localStorage.removeItem('rumo_timer');render()}
+function pararTimer(){const t0=+localStorage.getItem('rumo_timer');localStorage.removeItem('rumo_timer');const min=Math.max(1,Math.round((Date.now()-t0)/60000));const p=P(),c=montarCiclo(p);registrar({materiaId:c.length?c[p.cicloPos%c.length]:'',min,doCiclo:1})}
+function pular(){const p=P(),c=montarCiclo(p);if(c.length){p.cicloPos=(p.cicloPos+1)%c.length;salvar();render()}}
+function revisar(id){const r=P().revisoes.find(x=>x.id===id);r.feita=true;P().sessoes.push({id:uid(),data:hojeISO(),materiaId:r.materiaId,min:10,tipo:'revisao',assunto:r.assunto,questoes:0,acertos:0});salvar();render();toast('Revisão feita ✓')}
+
+function registrar(o){
+ const p=P();
+ abrirModal(`<h3>Registrar estudo</h3>
+ <label>Matéria</label><select id="rMat">${p.materias.map(m=>`<option value="${m.id}" ${m.id===o.materiaId?'selected':''}>${esc(m.nome)}</option>`).join('')}</select>
+ <div class="g2"><div><label>Tipo</label><select id="rTipo">${[['teoria','Teoria (aula/PDF)'],['questoes','Questões'],['revisao','Revisão'],['audio','Áudio (moto)'],['simulado','Simulado']].map(([v,n])=>`<option value="${v}" ${(o.tipo||'teoria')===v?'selected':''}>${n}</option>`).join('')}</select></div>
+ <div><label>Minutos</label><input id="rMin" type="number" inputmode="numeric" value="${o.min||30}"></div></div>
+ <label>Assunto estudado (gera revisões)</label><input id="rAss" placeholder="Ex.: Crase, Atos administrativos...">
+ <div class="g2"><div><label>Questões feitas</label><input id="rQ" type="number" inputmode="numeric" value="0"></div><div><label>Acertos</label><input id="rA" type="number" inputmode="numeric" value="0"></div></div>
+ <label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--tx)"><input id="rRev" type="checkbox" checked style="width:auto"> Agendar revisões em 1, 7 e 30 dias</label>
+ <button class="btn ok full" onclick="salvarRegistro(${o.doCiclo?1:0})">Salvar</button><button class="btn sec full" onclick="fecharModal()">Cancelar</button>`);
+}
+function salvarRegistro(doCiclo){
+ const p=P(),g=id=>document.getElementById(id);
+ const s={id:uid(),data:hojeISO(),materiaId:g('rMat').value,tipo:g('rTipo').value,min:+g('rMin').value||0,assunto:g('rAss').value.trim(),questoes:+g('rQ').value||0,acertos:Math.min(+g('rA').value||0,+g('rQ').value||0)};
+ p.sessoes.push(s);
+ if(s.assunto&&g('rRev').checked&&s.tipo!=='revisao')[[1,'Revisão 24h'],[7,'Revisão 7 dias'],[30,'Revisão 30 dias']].forEach(([n,e])=>p.revisoes.push({id:uid(),materiaId:s.materiaId,assunto:s.assunto,devida:somaDias(s.data,n),etapa:e,feita:false}));
+ if(doCiclo&&s.tipo!=='audio'){const c=montarCiclo(p);if(c.length)p.cicloPos=(p.cicloPos+1)%c.length}
+ salvar();fecharModal();render();toast('Registrado ✓');
+}
+
+/* ===================== MATÉRIAS ===================== */
+function telaMaterias(){
+ const p=P();
+ document.getElementById('app').innerHTML=`
+ <div class="card"><h2>Trilha</h2><select id="selTr">${Object.entries(TRILHAS).map(([k,t])=>`<option value="${k}" ${p.trilha===k?'selected':''}>${t.nome}</option>`).join('')}</select>
+ <div class="row" style="margin-top:8px"><button class="btn sm" onclick="aplicarTrilha(0)">Trocar matérias</button><button class="btn sec sm" onclick="aplicarTrilha(1)">Só adicionar as que faltam</button></div>
+ <p class="mut" style="margin-top:8px">Peso = quanto cai na prova. Nível = quanto você já domina (1 a 5). O ciclo dá mais tempo para peso alto e nível baixo.</p></div>
+ <div class="card"><h2>Suas matérias</h2>
+ ${p.materias.map(m=>{const d=desempenho(p,m.id);return`<div class="li"><div style="flex:1"><b>${esc(m.nome)}</b> ${m.teorica?'<span class="chip">áudio ok</span>':''}
+ <div class="mut">Peso ${m.peso} · Nível ${m.nivel} · ${Math.round(d.min/60*10)/10} h · ${d.q?`${d.pct}% em ${d.q} questões`:'sem questões'}</div></div>
+ <button class="btn sec sm" onclick="editarMateria('${m.id}')">Editar</button></div>`}).join('')}
+ <button class="btn full" onclick="editarMateria('')">+ Nova matéria</button>
+ <button class="btn sec full" onclick="nivelarPorDesempenho()">Atualizar níveis pelo desempenho</button></div>
+ <div class="card"><h2>🧪 Teste de nível</h2><p class="mut">Para cada matéria, faça 10 a 20 questões no Gran (filtro: sua banca-alvo, nível médio) e registre como "Questões". Depois toque em "Atualizar níveis pelo desempenho". A partir de 20 questões o app ajusta: 85%+ → 5 · 70% → 4 · 55% → 3 · 40% → 2 · abaixo → 1.</p></div>`;
+}
+function aplicarTrilha(add){
+ const p=P(),k=document.getElementById('selTr').value;
+ if(!add&&!confirm('Substituir suas matérias pelas da trilha? O histórico de estudos continua, mas fica sem matéria ligada.'))return;
+ if(add){const nomes=p.materias.map(m=>m.nome);materiasDe(k).forEach(m=>{if(!nomes.includes(m.nome))p.materias.push(m)})}
+ else{const velhas=p.materias;p.materias=materiasDe(k).map(m=>{const v=velhas.find(x=>x.nome===m.nome);return v?{...m,id:v.id,nivel:v.nivel,link:v.link}:m})}
+ p.trilha=k;p.cicloPos=0;salvar();render();toast('Trilha aplicada');
+}
+function editarMateria(id){
+ const p=P(),m=id?mat(p,id):{nome:'',peso:3,nivel:1,teorica:true,link:''};
+ abrirModal(`<h3>${id?'Editar':'Nova'} matéria</h3>
+ <label>Nome</label><input id="mN" value="${esc(m.nome)}">
+ <div class="g2"><div><label>Peso na prova (0 = pausar)</label><select id="mP">${[0,1,2,3,4,5].map(n=>`<option ${m.peso==n?'selected':''}>${n}</option>`).join('')}</select></div>
+ <div><label>Seu nível (1 a 5)</label><select id="mL">${[1,2,3,4,5].map(n=>`<option ${m.nivel==n?'selected':''}>${n}</option>`).join('')}</select></div></div>
+ <label>Link da aula / playlist (opcional)</label><input id="mK" value="${esc(m.link)}" placeholder="https://...">
+ <label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--tx)"><input id="mT" type="checkbox" ${m.teorica?'checked':''} style="width:auto"> Dá para estudar por áudio (teórica)</label>
+ <button class="btn ok full" onclick="salvarMateria('${id}')">Salvar</button>
+ ${id?`<button class="btn bad full" onclick="excluirMateria('${id}')">Excluir matéria</button>`:''}
+ <button class="btn sec full" onclick="fecharModal()">Cancelar</button>`);
+}
+function salvarMateria(id){
+ const p=P(),g=x=>document.getElementById(x);const nome=g('mN').value.trim();if(!nome)return toast('Dê um nome');
+ const d={nome,peso:+g('mP').value,nivel:+g('mL').value,link:g('mK').value.trim(),teorica:g('mT').checked};
+ if(id)Object.assign(mat(p,id),d);else p.materias.push({id:uid(),...d});
+ salvar();fecharModal();render();
+}
+function excluirMateria(id){if(!confirm('Excluir esta matéria?'))return;const p=P();p.materias=p.materias.filter(m=>m.id!==id);salvar();fecharModal();render()}
+function nivelarPorDesempenho(){
+ const p=P();let n=0;
+ p.materias.forEach(m=>{const d=desempenho(p,m.id);if(d.q>=20){m.nivel=d.pct>=85?5:d.pct>=70?4:d.pct>=55?3:d.pct>=40?2:1;n++}});
+ salvar();render();toast(n?`${n} matéria(s) ajustada(s)`:'Precisa de 20+ questões por matéria');
+}
+
+/* ===================== ROTINA ===================== */
+function telaRotina(){
+ const p=P(),ciclo=montarCiclo(p),ordem=['seg','ter','qua','qui','sex','sab','dom'];
+ const cont={};ciclo.forEach(id=>cont[id]=(cont[id]||0)+1);
+ const audSem=DIAS.reduce((t,d)=>t+(+p.audio[d]||0),0);
+ document.getElementById('app').innerHTML=`
+ <div class="card"><h2>Horas disponíveis</h2><p class="mut" style="margin-bottom:6px">Estudo ativo (em casa) e áudio (moto, deslocamento), em minutos.</p>
+ <div class="g3" style="font-size:12px;color:var(--mut);font-weight:700"><div>Dia</div><div>Ativo</div><div>Áudio</div></div>
+ ${ordem.map(d=>`<div class="g3" style="margin-top:6px;align-items:center"><div>${DIAS_N[d]}</div><input type="number" inputmode="numeric" step="15" value="${p.horas[d]||0}" onchange="P().horas['${d}']=+this.value;salvar();telaRotina()"><input type="number" inputmode="numeric" step="15" value="${p.audio[d]||0}" onchange="P().audio['${d}']=+this.value;salvar();telaRotina()"></div>`).join('')}
+ <div class="row sp" style="margin-top:12px"><div><div class="mut">Ativo por semana</div><div class="big">${(minutosSemana(p)/60).toFixed(1)} h</div></div><div style="text-align:right"><div class="mut">Áudio por semana</div><div class="big">${(audSem/60).toFixed(1)} h</div></div></div>
+ <label>Meta de questões por semana</label><input type="number" inputmode="numeric" value="${p.metaQuestoes}" onchange="P().metaQuestoes=+this.value;salvar()"></div>
+ <div class="card"><h2>Seu ciclo (${ciclo.length} blocos de ${BLOCO} min)</h2>
+ <p class="mut" style="margin-bottom:8px">O ciclo não depende do dia da semana: se você faltar, continua de onde parou. Ao fim, recomeça.</p>
+ ${Object.entries(cont).sort((a,b)=>b[1]-a[1]).map(([id,n])=>{const m=mat(p,id);return`<div class="li"><span>${esc(m?m.nome:'?')}</span><span class="chip">${n}× · ${(n*BLOCO/60).toFixed(1)} h</span></div>`}).join('')}
+ <p class="mut" style="margin-top:8px">Ordem: ${ciclo.map((id,i)=>`${i===p.cicloPos?'<b>▶':''}${esc((mat(p,id)||{}).nome||'?').split(' ')[0]}${i===p.cicloPos?'</b>':''}`).join(' → ')}</p>
+ <button class="btn sec full" onclick="P().cicloPos=0;salvar();render()">Recomeçar ciclo do início</button></div>`;
+}
+
+/* ===================== SEMANA / CASAL ===================== */
+function inicioSemana(){const d=new Date();const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return hojeISO(d)}
+function resumo(p){
+ const ini=inicioSemana(),ss=p.sessoes.filter(s=>s.data>=ini);
+ const at=ss.filter(s=>s.tipo!=='audio').reduce((t,s)=>t+(+s.min||0),0),au=ss.filter(s=>s.tipo==='audio').reduce((t,s)=>t+(+s.min||0),0);
+ const q=ss.reduce((t,s)=>t+(+s.questoes||0),0),a=ss.reduce((t,s)=>t+(+s.acertos||0),0);
+ let seq=0;for(let i=0;i<400;i++){const d=somaDias(hojeISO(),-i);if(p.sessoes.some(s=>s.data===d))seq++;else if(i>0)break}
+ const pend=p.revisoes.filter(r=>!r.feita&&r.devida<=hojeISO()).length;
+ return{at,au,q,a,pct:q?Math.round(a*100/q):null,seq,pend,meta:minutosSemana(p)}
+}
+function cardPessoa(p,k){
+ const r=resumo(p);
+ return`<div class="card"><div class="row sp"><h2 style="margin:0">${k==='josue'?'🧑':'👩'} ${esc(p.nome)}</h2><span class="chip ${r.seq?'g':''}">🔥 ${r.seq} dia(s) seguidos</span></div>
+ <div class="mut" style="margin-top:8px">Estudo ativo: ${(r.at/60).toFixed(1)} de ${(r.meta/60).toFixed(1)} h</div><div class="bar"><i style="width:${r.meta?Math.min(100,r.at*100/r.meta):0}%"></i></div>
+ <div class="mut">Questões: ${r.q} de ${p.metaQuestoes}${r.pct!==null?` · ${r.pct}% de acerto`:''}</div><div class="bar"><i style="width:${p.metaQuestoes?Math.min(100,r.q*100/p.metaQuestoes):0}%;background:#3b82f6"></i></div>
+ <div class="mut">Áudio: ${(r.au/60).toFixed(1)} h · Revisões atrasadas: ${r.pend}</div></div>`;
+}
+function telaSemana(){
+ const p=P();
+ const ult=[...p.sessoes].sort((a,b)=>a.data<b.data?1:-1).slice(0,15);
+ document.getElementById('app').innerHTML=`<p class="mut" style="margin:0 0 8px 4px">Semana desde ${inicioSemana().split('-').reverse().join('/')}</p>
+ ${cardPessoa(S.perfis.josue,'josue')}${cardPessoa(S.perfis.patricia,'patricia')}
+ <div class="card"><h2>Seus últimos registros</h2>
+ ${ult.length?ult.map(s=>{const m=mat(p,s.materiaId);return`<div class="li"><div><b>${esc(m?m.nome:'—')}</b><div class="mut">${s.data.split('-').reverse().join('/')} · ${s.tipo} · ${s.min} min${s.questoes?` · ${s.acertos}/${s.questoes}`:''}${s.assunto?' · '+esc(s.assunto):''}</div></div><button class="btn bad sm" onclick="apagarSessao('${s.id}')">✕</button></div>`}).join(''):'<p class="mut">Nenhum registro ainda.</p>'}</div>`;
+}
+function apagarSessao(id){if(!confirm('Apagar este registro?'))return;P().sessoes=P().sessoes.filter(s=>s.id!==id);salvar();render()}
+
+/* ===================== EDITAIS ===================== */
+let filtroEd='todos';
+function telaEditais(){
+ const hoje=hojeISO();
+ const lista=S.editais.filter(e=>filtroEd==='todos'||(filtroEd==='semred'?e.redacao==='nao'||e.redacao==='verificar':e.quem===filtroEd||e.quem==='ambos'));
+ const cRed={nao:['g','Sem redação'],sim:['r','Tem redação'],verificar:['y','Redação: verificar']};
+ document.getElementById('app').innerHTML=`
+ <div class="tabs">${[['todos','Todos'],['josue','Josué'],['patricia','Patrícia'],['semred','Sem redação']].map(([k,n])=>`<button class="${filtroEd===k?'on':''}" onclick="filtroEd='${k}';telaEditais()">${n}</button>`).join('')}</div>
+ ${lista.map(e=>{const dias=e.prova?Math.round((new Date(e.prova+'T12:00')-new Date(hoje+'T12:00'))/864e5):null;const cr=cRed[e.redacao]||cRed.verificar;
+ return`<div class="card"><div class="row sp"><h2 style="margin:0">${esc(e.orgao)}</h2><button class="btn sec sm" onclick="editarEdital('${e.id}')">Editar</button></div>
+ <div style="margin:4px 0 6px"><b>${esc(e.cargo)}</b> <span class="mut">· ${esc(e.nivel)}</span></div>
+ <span class="chip">${esc(e.situacao)}</span><span class="chip ${cr[0]}">${cr[1]}</span><span class="chip">${e.quem==='ambos'?'Os dois':e.quem==='josue'?'Josué':'Patrícia'}</span>
+ ${dias!==null?`<span class="chip ${dias<60?'r':'g'}">Prova ${dias>=0?`em ${dias} dias`:'já passou'}</span>`:''}
+ <div class="mut" style="margin-top:6px">Vagas: ${esc(e.vagas)} · Salário: ${esc(e.salario)} · Banca: ${esc(e.banca)}</div>
+ ${e.obs?`<div class="mut" style="margin-top:4px">${esc(e.obs)}</div>`:''}
+ ${e.link?`<a href="${esc(e.link)}" target="_blank" class="mut">Abrir edital/notícia ↗</a>`:''}</div>`}).join('')}
+ <button class="btn full" onclick="editarEdital('')">+ Adicionar concurso</button>
+ <p class="mut" style="margin-top:10px">Lista inicial: varredura de dez/2026. Situações mudam rápido — atualize quando sair autorização, banca ou edital.</p>`;
+}
+function editarEdital(id){
+ const e=id?S.editais.find(x=>x.id===id):{orgao:'',cargo:'',nivel:'Médio',situacao:'Previsto',vagas:'',banca:'',redacao:'verificar',salario:'',quem:'ambos',obs:'',prova:'',link:''};
+ const f=(k,n,t='text')=>`<label>${n}</label><input id="e_${k}" type="${t}" value="${esc(e[k])}">`;
+ abrirModal(`<h3>${id?'Editar':'Novo'} concurso</h3>${f('orgao','Órgão')}${f('cargo','Cargo')}
+ <div class="g2"><div>${f('nivel','Nível')}</div><div>${f('situacao','Situação')}</div></div>
+ <div class="g2"><div>${f('vagas','Vagas')}</div><div>${f('salario','Salário')}</div></div>${f('banca','Banca')}
+ <div class="g2"><div><label>Redação</label><select id="e_redacao">${[['nao','Não tem'],['sim','Tem'],['verificar','Verificar']].map(([v,n])=>`<option value="${v}" ${e.redacao===v?'selected':''}>${n}</option>`).join('')}</select></div>
+ <div><label>Para quem</label><select id="e_quem">${[['ambos','Os dois'],['josue','Josué'],['patricia','Patrícia']].map(([v,n])=>`<option value="${v}" ${e.quem===v?'selected':''}>${n}</option>`).join('')}</select></div></div>
+ ${f('prova','Data da prova','date')}${f('link','Link do edital','url')}
+ <label>Observações</label><textarea id="e_obs" rows="2">${esc(e.obs)}</textarea>
+ <button class="btn ok full" onclick="salvarEdital('${id}')">Salvar</button>
+ ${id?`<button class="btn bad full" onclick="excluirEdital('${id}')">Excluir</button>`:''}<button class="btn sec full" onclick="fecharModal()">Cancelar</button>`);
+}
+function salvarEdital(id){
+ const d={};['orgao','cargo','nivel','situacao','vagas','salario','banca','redacao','quem','prova','link','obs'].forEach(k=>d[k]=document.getElementById('e_'+k).value.trim());
+ if(!d.orgao)return toast('Informe o órgão');
+ if(id)Object.assign(S.editais.find(x=>x.id===id),d);else S.editais.push({id:uid(),...d});
+ salvar('editais');fecharModal();render();
+}
+function excluirEdital(id){if(!confirm('Excluir este concurso?'))return;S.editais=S.editais.filter(e=>e.id!==id);salvar('editais');fecharModal();render()}
+
+/* ===================== CONFIG ===================== */
+function abrirConfig(){
+ abrirModal(`<h3>Configurações</h3>
+ <label>Perfil neste celular</label><div class="g2"><button class="btn ${EU==='josue'?'':'sec'}" onclick="escolherPerfil('josue');fecharModal()">Josué</button><button class="btn ${EU==='patricia'?'':'sec'}" onclick="escolherPerfil('patricia');fecharModal()">Patrícia</button></div>
+ ${EU?`<label>Seu nome no app</label><input value="${esc(P().nome)}" onchange="P().nome=this.value;salvar();cabecalho()">`:''}
+ <label>Código do casal (igual nos dois celulares)</label><input id="cCod" value="${esc(CODIGO)}">
+ <p class="mut" style="margin-top:4px">Status: ${syncStatus==='ok'?'sincronizado ✓':syncStatus==='erro'?'erro na última tentativa':syncStatus==='offline'?'sem internet':'—'}</p>
+ <button class="btn full" onclick="CODIGO=document.getElementById('cCod').value.trim()||'casal-silveira';localStorage.setItem('rumo_codigo',CODIGO);sincronizar(1)">Sincronizar agora</button>
+ <button class="btn sec full" onclick="exportar()">Exportar backup (.json)</button>
+ <label class="btn sec full" style="text-align:center;color:var(--pri);font-size:14px">Importar backup<input type="file" accept=".json" style="display:none" onchange="importar(this.files[0])"></label>
+ <button class="btn sec full" onclick="fecharModal()">Fechar</button>`);
+}
+function exportar(){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='rumo-backup-'+hojeISO()+'.json';a.click()}
+function importar(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.perfis)throw 0;S=d;S.perfis.josue.upd=S.perfis.patricia.upd=S.editaisUpd=Date.now();salvar('x');fecharModal();render();toast('Backup importado')}catch(e){toast('Arquivo inválido')}};r.readAsText(f)}
+
+/* ===================== INÍCIO ===================== */
+render();sincronizar();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
