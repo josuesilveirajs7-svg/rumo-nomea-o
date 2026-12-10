@@ -220,45 +220,6 @@ function montarCiclo(p){
  return ciclo;
 }
 function mat(p,id){return p.materias.find(m=>m.id===id)}
-
-/* ===================== ASSUNTOS + AULAS GRÁTIS ===================== */
-// chave = nome canônico da matéria. v = [rótulo, link do YouTube]
-const ASSUNTOS={
- 'língua portuguesa':{canais:'Focus Concursos (prof. Sidney Martins) e Professor Noslen – gratuitos no YouTube',a:[
-  {t:'Interpretação e compreensão de textos',v:[['Focus – Interpretação Parte 1','YaVbx6qIdUbc'],['Focus – Interpretação Parte 5','Y62ruGn3SWDc']]},
-  {t:'Ortografia oficial',v:[['Focus – Ortografia (FGV)','YvBaRFLZLFJk'],['Sidney Martins – Ortografia (questões)','YEUkMK49UYSg']]},
-  {t:'Acentuação gráfica',v:[['Focus – Acentuação gráfica','Yh2hNwD1bPas'],['Focus – Ortografia e acentuação (AOCP)','YaZEOvYjPL9A']]},
-  {t:'Classes de palavras (morfologia)',v:[['Sidney Martins – Morfologia do zero','YrJ02HBVDEH4'],['Focus – Classes de palavras (CNU)','YpVUqc3tPh94']]},
-  {t:'Formação de palavras',v:[['Focus – Formação de palavras','Y-GQbkm4f-P8']]},
-  {t:'Pronomes e colocação pronominal',v:[['Focus – Colocação pronominal','YiQp2FpultpI'],['Focus – Colocação pronominal (aula 9)','YjHgboOuBe2U']]},
-  {t:'Verbos e vozes verbais',v:[['Focus – Verbos, vozes e colocação','YEv-V7QSnAdA']]},
-  {t:'Sintaxe: termos da oração',v:[['Sidney Martins – Sintaxe do zero','Y2kH_SWs2fl0']]},
-  {t:'Período composto (coordenação e subordinação)',v:[['Sidney Martins – Sintaxe do zero','Y2kH_SWs2fl0']]},
-  {t:'Concordância verbal e nominal',v:[['Focus – Concordância verbal','Ywx038buMDCI'],['Focus – Concordância verbal e nominal','YUy4c2gEZE2U']]},
-  {t:'Regência verbal e nominal',v:[['Focus – Regência verbal e nominal','YSMfj6Cpu-XQ'],['Sidney Martins – Regência (questões)','YWRXLPpJJwFs']]},
-  {t:'Crase',v:[['Prof. Noslen – Concerto da Crase','YyUpRa62vcSI'],['Focus – Crase para concursos','Y6rT8__g-XGA']]},
-  {t:'Pontuação',v:[['Prof. Noslen – Pontuação (CNU)','YMF5FQw7pZY0']]},
-  {t:'Coesão e coerência (conectivos)',v:[['Prof. Noslen – Coesão e coerência','YIIU6i3UXyi0']]},
-  {t:'Semântica e reescrita de frases',v:[['Focus – Reescritura de frases (FGV)','Y7QowcblsmbM']]},
-  {t:'Redação oficial (Manual da Presidência)',v:[['Focus – Manual de Redação Oficial','YBJya76it52k']]}
- ]}
-};
-const urlAula=c=>c.startsWith('Y')?'https://www.youtube.com/watch?v='+c.slice(1):c;
-function assuntosDe(m){return m?ASSUNTOS[chave(m.nome)]:null}
-const kAss=(m,t)=>chave(m.nome)+'::'+t;
-function proxAssunto(p,m){const A=assuntosDe(m);if(!A)return null;p.feitos=p.feitos||{};return A.a.find(a=>!p.feitos[kAss(m,a.t)])||null}
-function abrirAssuntos(id){
- const p=P(),m=mat(p,id),A=assuntosDe(m);p.feitos=p.feitos||{};
- const n=A.a.filter(a=>p.feitos[kAss(m,a.t)]).length;
- abrirModal(`<h3>${esc(m.nome)}</h3><p class="mut">${n} de ${A.a.length} assuntos estudados · Canais: ${esc(A.canais)}</p>
- <div class="bar"><i style="width:${n*100/A.a.length}%"></i></div>
- ${A.a.map((a,i)=>{const ok=p.feitos[kAss(m,a.t)];return`<div class="li" style="align-items:flex-start"><div style="flex:1"><label style="display:flex;gap:8px;align-items:center;font-size:15px;color:var(--tx);margin:0"><input type="checkbox" style="width:auto" ${ok?'checked':''} onchange="marcarAssunto('${id}',${i},this.checked)"> <b style="${ok?'text-decoration:line-through;opacity:.6':''}">${i+1}. ${esc(a.t)}</b></label>
- <div style="margin-top:6px">${a.v.map(([r,u])=>`<a class="chip" style="text-decoration:none" href="${urlAula(u)}" target="_blank">▶ ${esc(r)}</a>`).join('')}</div></div></div>`}).join('')}
- <p class="mut" style="margin-top:8px">Ordem sugerida: de cima para baixo. Depois de cada aula, faça questões do assunto no Gran e registre no app.</p>
- <button class="btn sec full" onclick="fecharModal();render()">Fechar</button>`);
-}
-function marcarAssunto(id,i,v){const p=P(),m=mat(p,id),a=assuntosDe(m).a[i];p.feitos=p.feitos||{};if(v)p.feitos[kAss(m,a.t)]=hojeISO();else delete p.feitos[kAss(m,a.t)];salvar();abrirAssuntos(id)}
-
 function sugestao(m){
  if(!m)return'';
  if(m.nome==='Redação')return'Escreva 1 texto ou corrija um anterior';
@@ -307,7 +268,7 @@ function telaHoje(){
  for(let i=0;i<mostrar&&ciclo.length;i++){
   const m=mat(p,ciclo[(p.cicloPos+i)%ciclo.length]);if(!m)continue;
   blocos+=`<div class="blk" style="${i?'opacity:.75':''}"><div class="row sp"><b>${esc(m.nome)}</b><span class="mut">${BLOCO} min</span></div>
-  <div class="mut" style="margin:4px 0 8px">${sugestao(m)}</div>${(()=>{const pa=proxAssunto(p,m);return pa?`<div style="font-size:14px;margin:-2px 0 8px">📌 Próximo assunto: <b>${esc(pa.t)}</b> <a href="${urlAula(pa.v[0][1])}" target="_blank">▶ aula</a></div>`:''})()}
+  <div class="mut" style="margin:4px 0 8px">${sugestao(m)}</div>
   ${i===0?`<div class="row"><button class="btn sm" onclick="iniciarTimer()">▶ Iniciar</button><button class="btn ok sm" onclick="registrar({materiaId:'${m.id}',min:${BLOCO},doCiclo:1})">✓ Concluí</button><button class="btn sec sm" onclick="pular()">⏭ Pular</button>${m.link?`<a class="btn sec sm" href="${esc(m.link)}" target="_blank" style="text-decoration:none">🎬 Aula</a>`:''}</div>`:''}</div>`;
  }
  const revs=p.revisoes.filter(r=>!r.feita&&r.devida<=hojeISO()).sort((a,b)=>a.devida<b.devida?-1:1);
@@ -340,7 +301,7 @@ function registrar(o){
  <label>Matéria</label><select id="rMat">${p.materias.map(m=>`<option value="${m.id}" ${m.id===o.materiaId?'selected':''}>${esc(m.nome)}</option>`).join('')}</select>
  <div class="g2"><div><label>Tipo</label><select id="rTipo">${[['teoria','Teoria (aula/PDF)'],['questoes','Questões'],['revisao','Revisão'],['audio','Áudio (moto)'],['simulado','Simulado']].map(([v,n])=>`<option value="${v}" ${(o.tipo||'teoria')===v?'selected':''}>${n}</option>`).join('')}</select></div>
  <div><label>Minutos</label><input id="rMin" type="number" inputmode="numeric" value="${o.min||30}"></div></div>
- <label>Assunto estudado (gera revisões)</label><input id="rAss" list="dlAss" placeholder="Ex.: Crase, Atos administrativos..."><datalist id="dlAss">${Object.values(ASSUNTOS).flatMap(A=>A.a.map(a=>`<option value="${esc(a.t)}">`)).join('')}</datalist>
+ <label>Assunto estudado (gera revisões)</label><input id="rAss" placeholder="Ex.: Crase, Atos administrativos...">
  <div class="g2"><div><label>Questões feitas</label><input id="rQ" type="number" inputmode="numeric" value="0"></div><div><label>Acertos</label><input id="rA" type="number" inputmode="numeric" value="0"></div></div>
  <label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--tx)"><input id="rRev" type="checkbox" checked style="width:auto"> Agendar revisões em 1, 7 e 30 dias</label>
  <button class="btn ok full" onclick="salvarRegistro(${o.doCiclo?1:0})">Salvar</button><button class="btn sec full" onclick="fecharModal()">Cancelar</button>`);
@@ -364,8 +325,8 @@ function telaMaterias(){
  <p class="mut" style="margin-top:8px">Peso = quanto cai na prova. Nível = quanto você já domina (1 a 5). O ciclo dá mais tempo para peso alto e nível baixo.</p></div>
  <div class="card"><h2>Suas matérias</h2>
  ${p.materias.map(m=>{const d=desempenho(p,m.id);return`<div class="li"><div style="flex:1"><b>${esc(m.nome)}</b> ${m.teorica?'<span class="chip">áudio ok</span>':''}
- <div class="mut">${(()=>{const A=assuntosDe(m);if(!A)return'';const n=A.a.filter(a=>(p.feitos||{})[kAss(m,a.t)]).length;return`📋 ${n}/${A.a.length} assuntos · `})()}${m.peso?'Peso '+m.peso:'⏸️ Pausada'} · Nível ${m.nivel} · ${Math.round(d.min/60*10)/10} h · ${d.q?`${d.pct}% em ${d.q} questões`:'sem questões'}</div></div>
- ${assuntosDe(m)?`<button class="btn sm" onclick="abrirAssuntos('${m.id}')">📋 Assuntos</button>`:''}<button class="btn sec sm" onclick="editarMateria('${m.id}')">Editar</button></div>`}).join('')}
+ <div class="mut">${m.peso?'Peso '+m.peso:'⏸️ Pausada'} · Nível ${m.nivel} · ${Math.round(d.min/60*10)/10} h · ${d.q?`${d.pct}% em ${d.q} questões`:'sem questões'}</div></div>
+ <button class="btn sec sm" onclick="editarMateria('${m.id}')">Editar</button></div>`}).join('')}
  <button class="btn full" onclick="editarMateria('')">+ Nova matéria</button>
  <button class="btn sec full" onclick="nivelarPorDesempenho()">Atualizar níveis pelo desempenho</button></div>
  <div class="card"><h2>🧩 O que cai em cada concurso</h2>${tabelaComum()}</div>
