@@ -35,7 +35,7 @@ main{padding:14px;max-width:640px;margin:0 auto}
 .chip{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;background:#e8eef4;color:var(--pri);margin:2px 4px 2px 0}
 .chip.g{background:#dcf5ec;color:#0b7a5c}.chip.y{background:#fef3c7;color:#92400e}.chip.r{background:#fde8e8;color:#b91c1c}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--bd);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav button{flex:1;border:0;background:none;padding:9px 0 8px;font-size:11px;color:var(--mut)}
+nav button{flex:1;border:0;background:none;padding:9px 0 8px;font-size:10px;color:var(--mut)}
 nav button span{display:block;font-size:20px;margin-bottom:2px}
 nav button.on{color:var(--pri);font-weight:700}
 input,select,textarea{width:100%;padding:9px;border:1px solid var(--bd);border-radius:9px;font-size:15px;background:#fff;color:var(--tx)}
@@ -204,12 +204,12 @@ function cabecalho(){
  const p=P();
  document.getElementById('hSub').innerHTML=p?`<span class="dot ${syncStatus==='ok'?'on':syncStatus==='erro'?'err':''}"></span>${esc(p.nome)} · ${esc(TRILHAS[p.trilha]?.nome||'Personalizada')}`:'';
 }
-const ABAS=[['hoje','📅','Hoje'],['materias','📚','Matérias'],['rotina','⏰','Rotina'],['semana','📈','Semana'],['editais','📰','Editais']];
+const ABAS=[['hoje','📅','Hoje'],['materias','📚','Matérias'],['rotina','⏰','Rotina'],['questoes','✅','Questões'],['semana','📈','Semana'],['editais','📰','Editais']];
 function render(){
  if(!EU){telaPerfil();return}
  document.getElementById('nav').innerHTML=ABAS.map(([k,i,n])=>`<button class="${ABA===k?'on':''}" onclick="ABA='${k}';render();scrollTo(0,0)"><span>${i}</span>${n}</button>`).join('');
  cabecalho();
- ({hoje:telaHoje,materias:telaMaterias,rotina:telaRotina,semana:telaSemana,editais:telaEditais})[ABA]();
+ ({hoje:telaHoje,materias:telaMaterias,rotina:telaRotina,questoes:telaQuestoes,semana:telaSemana,editais:telaEditais})[ABA]();
 }
 function telaPerfil(){
  document.getElementById('nav').innerHTML='';
@@ -274,6 +274,7 @@ function registrar(o){
 function salvarRegistro(doCiclo){
  const p=P(),g=id=>document.getElementById(id);
  const s={id:uid(),data:hojeISO(),materiaId:g('rMat').value,tipo:g('rTipo').value,min:+g('rMin').value||0,assunto:g('rAss').value.trim(),questoes:+g('rQ').value||0,acertos:Math.min(+g('rA').value||0,+g('rQ').value||0)};
+ if(s.questoes>0&&!s.assunto){toast('Escreva o assunto das questões');return}
  p.sessoes.push(s);
  if(s.assunto&&g('rRev').checked&&s.tipo!=='revisao')[[1,'Revisão 24h'],[7,'Revisão 7 dias'],[30,'Revisão 30 dias']].forEach(([n,e])=>p.revisoes.push({id:uid(),materiaId:s.materiaId,assunto:s.assunto,devida:somaDias(s.data,n),etapa:e,feita:false}));
  if(doCiclo&&s.tipo!=='audio'){const c=montarCiclo(p);if(c.length)p.cicloPos=(p.cicloPos+1)%c.length}
@@ -343,6 +344,50 @@ function telaRotina(){
  ${Object.entries(cont).sort((a,b)=>b[1]-a[1]).map(([id,n])=>{const m=mat(p,id);return`<div class="li"><span>${esc(m?m.nome:'?')}</span><span class="chip">${n}× · ${(n*BLOCO/60).toFixed(1)} h</span></div>`}).join('')}
  <p class="mut" style="margin-top:8px">Ordem: ${ciclo.map((id,i)=>`${i===p.cicloPos?'<b>▶':''}${esc((mat(p,id)||{}).nome||'?').split(' ')[0]}${i===p.cicloPos?'</b>':''}`).join(' → ')}</p>
  <button class="btn sec full" onclick="P().cicloPos=0;salvar();render()">Recomeçar ciclo do início</button></div>`;
+}
+
+
+/* ===================== QUESTÕES ===================== */
+const normA=a=>(a||'').trim().replace(/\s+/g,' ');
+function statsQ(ss){const q=ss.reduce((t,s)=>t+(+s.questoes||0),0),a=ss.reduce((t,s)=>t+(+s.acertos||0),0);return{q,a,e:q-a,pct:q?Math.round(a*100/q):null}}
+function corPct(p){return p===null?'':p<60?'r':p<80?'y':'g'}
+function acaoPct(p){return p<60?'Voltar na teoria + questões fáceis':p<80?'Mais questões e revisar os erros':'Manter só com revisão'}
+let filtroQ='todas';
+function telaQuestoes(){
+ const p=P(),hoje=hojeISO();
+ const lim=filtroQ==='7'?somaDias(hoje,-6):filtroQ==='30'?somaDias(hoje,-29):'0000';
+ const ss=p.sessoes.filter(s=>(+s.questoes||0)>0&&s.data>=lim);
+ const T=statsQ(ss);
+ const a7=statsQ(p.sessoes.filter(s=>s.data>=somaDias(hoje,-6))),b7=statsQ(p.sessoes.filter(s=>s.data>=somaDias(hoje,-13)&&s.data<somaDias(hoje,-6)));
+ const tend=a7.pct!==null&&b7.pct!==null?a7.pct-b7.pct:null;
+ // por assunto
+ const mapa={};
+ ss.forEach(s=>{const as=normA(s.assunto)||'(sem assunto)';const k=s.materiaId+'|'+as.toLowerCase();(mapa[k]=mapa[k]||{mid:s.materiaId,as,ss:[]}).ss.push(s)});
+ const assuntos=Object.values(mapa).map(x=>({...x,...statsQ(x.ss)}));
+ const fracos=assuntos.filter(x=>x.q>=5&&x.as!=='(sem assunto)').sort((a,b)=>a.pct-b.pct||b.q-a.q);
+ const prior=fracos.filter(x=>x.pct<80).slice(0,3);
+ const semQ=p.materias.filter(m=>m.peso>0&&!p.sessoes.some(s=>s.materiaId===m.id&&(+s.questoes||0)>0));
+ const semAss=ss.filter(s=>!normA(s.assunto)).reduce((t,s)=>t+(+s.questoes||0),0);
+ const porMat=p.materias.map(m=>({m,...statsQ(ss.filter(s=>s.materiaId===m.id))})).filter(x=>x.q>0).sort((a,b)=>a.pct-b.pct);
+ document.getElementById('app').innerHTML=`
+ <div class="tabs">${[['todas','Tudo'],['30','30 dias'],['7','7 dias']].map(([k,n])=>`<button class="${filtroQ===k?'on':''}" onclick="filtroQ='${k}';telaQuestoes()">${n}</button>`).join('')}</div>
+ <div class="card"><div class="g3" style="text-align:center">
+  <div><div class="mut">Feitas</div><div class="big">${T.q}</div></div>
+  <div><div class="mut">Certas</div><div class="big" style="color:var(--ac)">${T.a}</div></div>
+  <div><div class="mut">Erradas</div><div class="big" style="color:var(--bad)">${T.e}</div></div></div>
+  <div class="row sp" style="margin-top:10px"><b>Aproveitamento</b><span class="chip ${corPct(T.pct)}">${T.pct===null?'—':T.pct+'%'}</span></div>
+  <div class="bar"><i style="width:${T.pct||0}%"></i></div>
+  ${tend!==null?`<p class="mut">Últimos 7 dias: ${a7.pct}% (${tend>=0?'▲ +':'▼ '}${tend} pontos vs semana anterior)</p>`:''}
+  <button class="btn ok full" onclick="registrar({tipo:'questoes',min:20})">+ Registrar questões</button></div>
+ <div class="card"><h2>🎯 Estude mais isto</h2>
+  ${prior.length?prior.map((x,i)=>{const m=mat(p,x.mid);return`<div class="blk" style="border-left-color:${x.pct<60?'var(--bad)':'var(--warn)'}"><div class="row sp"><b>${i+1}. ${esc(x.as)}</b><span class="chip ${corPct(x.pct)}">${x.pct}%</span></div><div class="mut">${esc(m?m.nome:'')} · ${x.a}/${x.q} certas</div><div style="margin-top:4px;font-size:14px">👉 ${acaoPct(x.pct)}</div></div>`}).join('')
+  :`<p class="mut">${fracos.length?'Todos os assuntos com 5+ questões estão acima de 80%. Continue assim!':'Ainda não dá pra apontar. Registre pelo menos 5 questões por assunto, sempre escrevendo o assunto (ex.: "Crase").'}</p>`}
+  ${semQ.length?`<p class="mut" style="margin-top:6px">Sem nenhuma questão ainda: ${semQ.map(m=>esc(m.nome)).join(', ')}.</p>`:''}
+  ${semAss?`<div class="alert" style="margin-top:8px">${semAss} questões foram registradas sem assunto e não entram nesta análise.</div>`:''}</div>
+ <div class="card"><h2>Por matéria</h2>
+  ${porMat.length?porMat.map(x=>`<div style="margin-bottom:8px"><div class="row sp"><span>${esc(x.m.nome)}</span><span class="mut">${x.a}/${x.q} · <b>${x.pct}%</b></span></div><div class="bar"><i style="width:${x.pct}%;background:${x.pct<60?'var(--bad)':x.pct<80?'var(--warn)':'var(--ac)'}"></i></div></div>`).join(''):'<p class="mut">Nenhuma questão registrada.</p>'}</div>
+ <div class="card"><h2>Todos os assuntos</h2><p class="mut" style="margin-bottom:6px">Do pior para o melhor. Com menos de 5 questões, o resultado ainda é incerto.</p>
+  ${assuntos.length?assuntos.sort((a,b)=>a.pct-b.pct).map(x=>{const m=mat(p,x.mid);return`<div class="li"><div><b>${esc(x.as)}</b><div class="mut">${esc(m?m.nome:'')} · ${x.a} certas, ${x.e} erradas${x.q<5?' · poucas questões':''}</div></div><span class="chip ${corPct(x.pct)}">${x.pct}%</span></div>`}).join(''):'<p class="mut">—</p>'}</div>`;
 }
 
 /* ===================== SEMANA / CASAL ===================== */
