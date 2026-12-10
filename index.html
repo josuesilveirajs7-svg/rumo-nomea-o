@@ -94,10 +94,11 @@ const TRILHAS={
 };
 
 /* ===================== EDITAIS (varredura dez/2026) ===================== */
-const EDITAIS_VER=3;
+const EDITAIS_VER=4;
+const FORTAL=['Prefeitura de Fortaleza (SMS)','Guarda Municipal de Fortaleza','AMC Fortaleza','SMS Fortaleza','ALECE (Assembleia do CE)','INSS','BNB (Banco do Nordeste)','Banco do Brasil','Caixa','EBSERH / HU Brasil','CNU 3 (Governo Federal)','PRF','Polícia Federal','Banco Central','Prefeituras / SESA-CE'];
 const EDITAIS_ANTIGOS=['INSS','CNU 3 (Governo Federal)','PRF','ANAC','ANA','Banco Central','BNB (Banco do Nordeste)','Banco do Brasil','Caixa','ALECE (Assembleia do CE)','Prefeituras / EBSERH / SESA-CE'];
 // fase: inscricoes | edital | banca | autorizado | solicitado | previsto | monitorar | encerrado
-const EDITAIS_INI=[
+const EDITAIS_INI0=[
  // ---- Edital publicado / inscrições ----
  {fase:'inscricoes',orgao:'IFG (Goiás)',cargo:'Técnico-Administrativo em Educação',nivel:'Médio',situacao:'Edital publicado',inscricoes:'24/11 a 23/12/2026',vagas:'Ver edital',banca:'Instituto AOCP',redacao:'verificar',salario:'Ver edital',quem:'ambos',obs:'Federal, lotação em Goiás. Bom para treinar prova real.'},
  {fase:'inscricoes',orgao:'Cofen (Brasília)',cargo:'Assistente Administrativo',nivel:'Médio',situacao:'Edital publicado',inscricoes:'26/11/2026 a 11/01/2027',vagas:'Ver edital',banca:'Quadrix',redacao:'verificar',salario:'Ver edital',quem:'ambos',obs:'Conselho federal, lotação no DF.'},
@@ -112,6 +113,9 @@ const EDITAIS_INI=[
  {fase:'banca',orgao:'CREA MS',cargo:'Assistente Administrativo',nivel:'Médio',situacao:'Banca definida',inscricoes:'Edital previsto',vagas:'Imediatas + CR',banca:'INEPAM',redacao:'verificar',salario:'Ver edital',quem:'ambos',obs:'Lotação em Mato Grosso do Sul.'},
  // ---- Autorizados / solicitados / previstos ----
  {fase:'solicitado',orgao:'INSS',cargo:'Técnico do Seguro Social',nivel:'Médio',situacao:'Solicitado',inscricoes:'Sem data',vagas:'8.501 pedidas',banca:'A definir (última: Cebraspe 2022)',redacao:'nao',salario:'R$ 6.355',quem:'ambos',obs:'Sem autorização oficial ainda. Prova de 2022 só objetiva. Melhor alvo para quem não quer redação.'},
+ {fase:'previsto',orgao:'Guarda Municipal de Fortaleza',cargo:'Guarda Civil Municipal',nivel:'Médio',situacao:'Comissão formada – edital previsto 2027',inscricoes:'Sem data',vagas:'A definir',banca:'A definir (última: Idecan)',redacao:'verificar',salario:'R$ 3.152 + benefícios (último)',quem:'ambos',obs:'Tem teste físico (TAF) e outras etapas além da prova. Não é área administrativa.'},
+ {fase:'previsto',orgao:'AMC Fortaleza',cargo:'Agente de Trânsito / cargos da autarquia',nivel:'Médio',situacao:'Plano de cargos aprovado',inscricoes:'Sem data',vagas:'A definir',banca:'A definir',redacao:'verificar',salario:'Ver edital',quem:'ambos',obs:'A Câmara aprovou o novo PCCS da AMC, passo que costuma vir antes do concurso.'},
+ {fase:'previsto',orgao:'SMS Fortaleza',cargo:'Cargos da saúde (médio, técnico e superior)',nivel:'Médio e superior',situacao:'Em estudos para 2027',inscricoes:'Sem data',vagas:'A definir',banca:'A definir',redacao:'verificar',salario:'Ver edital',quem:'ambos',obs:'Pode incluir fisioterapeuta (Patrícia) e cargos de nível médio.'},
  {fase:'previsto',orgao:'Prefeitura de Fortaleza (SMS)',cargo:'Agente de Combate às Endemias (ACE)',nivel:'Médio + curso introdutório',situacao:'Aguardando confirmação',inscricoes:'Sem anúncio oficial encontrado até 10/12/2026',vagas:'A definir (a lei prevê 1.524 cargos de ACE)',banca:'A definir (seleções da Prefeitura costumam ser do IMPARH)',redacao:'verificar',salario:'Piso nacional R$ 3.242 (2026)',quem:'josue',obs:'Fica em Fortaleza. Use a trilha ACE. Prova costuma ter Português, Informática, Raciocínio Lógico, Conhecimentos sobre Fortaleza e Específicos (endemias, SUS, vigilância). O curso introdutório é feito depois de aprovado.'},
  {fase:'previsto',orgao:'CNU 3 (Governo Federal)',cargo:'Blocos de nível médio',nivel:'Médio',situacao:'Previsto 2027',inscricoes:'Sem data',vagas:'2 a 3 mil (total)',banca:'A definir',redacao:'verificar',salario:'Varia',quem:'ambos',obs:'Depende do Orçamento 2027.'},
  {fase:'solicitado',orgao:'PRF',cargo:'Agente Administrativo',nivel:'Médio',situacao:'Solicitado',inscricoes:'Sem data',vagas:'264 pedidas',banca:'A definir',redacao:'verificar',salario:'R$ 5.173',quem:'ambos',obs:''},
@@ -124,6 +128,8 @@ const EDITAIS_INI=[
  {fase:'monitorar',orgao:'Prefeituras / SESA-CE',cargo:'Fisioterapeuta',nivel:'Superior',situacao:'Monitorar',inscricoes:'—',vagas:'—',banca:'—',redacao:'verificar',salario:'—',quem:'patricia',obs:'Acompanhar editais de saúde no Ceará.'},
  {fase:'encerrado',orgao:'ALECE (Assembleia do CE)',cargo:'Técnico Legislativo',nivel:'Médio',situacao:'Edital 2026 já realizado',inscricoes:'Encerradas',vagas:'—',banca:'Idecan',redacao:'verificar',salario:'—',quem:'ambos',obs:'Serve para baixar a prova e treinar o estilo da banca.'}
 ];
+const EDITAIS_INI=EDITAIS_INI0.map(e=>({...e,fortal:FORTAL.includes(e.orgao)}));
+
 
 /* ===================== ESTADO ===================== */
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
@@ -143,7 +149,7 @@ let S;try{S=JSON.parse(localStorage.getItem('rumo_estado'))}catch(e){}
 if(!S||!S.perfis)S=estadoPadrao();
 function migrarEditais(){
  const v=S.editaisVer||1;if(v>=EDITAIS_VER)return false;
- if(v>=2){const ex=S.editais.map(e=>e.orgao+'|'+e.cargo);EDITAIS_INI.forEach(e=>{if(!ex.includes(e.orgao+'|'+e.cargo))S.editais.push({id:uid(),prova:'',link:'',...e})})}
+ if(v>=2){S.editais.forEach(e=>{if(e.fortal===undefined)e.fortal=FORTAL.includes(e.orgao)});const ex=S.editais.map(e=>e.orgao+'|'+e.cargo);EDITAIS_INI.forEach(e=>{if(!ex.includes(e.orgao+'|'+e.cargo))S.editais.push({id:uid(),prova:'',link:'',...e})})}
  else{const nomesNovos=EDITAIS_INI.map(e=>e.orgao);
  const meus=(S.editais||[]).filter(e=>!EDITAIS_ANTIGOS.includes(e.orgao)&&!nomesNovos.includes(e.orgao));
  S.editais=EDITAIS_INI.map(e=>{const o=(S.editais||[]).find(x=>x.orgao===e.orgao);return{id:o?o.id:uid(),link:o&&o.link||'',...e,prova:(o&&o.prova)||e.prova||''}}).concat(meus)}
@@ -459,21 +465,22 @@ function telaSemana(){
 function apagarSessao(id){if(!confirm('Apagar este registro?'))return;P().sessoes=P().sessoes.filter(s=>s.id!==id);salvar();render()}
 
 /* ===================== EDITAIS ===================== */
-let filtroEd='andamento';
+let filtroEd='fortal';
 const FASES={inscricoes:['g','📝 Inscrições/edital',1],edital:['g','📄 Edital publicado',2],banca:['y','🏛️ Banca definida',3],autorizado:['y','✅ Autorizado',4],solicitado:['','📨 Solicitado',5],previsto:['','🔮 Previsto',6],monitorar:['','👀 Monitorar',7],encerrado:['r','⛔ Encerrado',8]};
 function telaEditais(){
  const hoje=hojeISO();
- const ok=e=>filtroEd==='todos'||(filtroEd==='andamento'?['inscricoes','edital','banca'].includes(e.fase):filtroEd==='semred'?e.redacao!=='sim':e.quem===filtroEd||e.quem==='ambos');
+ const ok=e=>filtroEd==='todos'||(filtroEd==='fortal'?!!e.fortal:false)||filtroEd!=='fortal'&&((filtroEd==='andamento'?['inscricoes','edital','banca'].includes(e.fase):filtroEd==='semred'?e.redacao!=='sim':e.quem===filtroEd||e.quem==='ambos'));
  const lista=S.editais.filter(ok).sort((a,b)=>((FASES[a.fase]||FASES.previsto)[2])-((FASES[b.fase]||FASES.previsto)[2]));
  const cRed={nao:['g','Sem redação'],sim:['r','Tem redação'],verificar:['y','Redação: verificar']};
  let faseAnt='';
+ const avisoF=filtroEd==='fortal'?'<div class="alert">Concursos da Prefeitura, do Estado e nacionais que costumam ter vagas em Fortaleza e região. Hoje (10/12/2026) nenhum deles está com inscrições abertas.</div>':'';
  document.getElementById('app').innerHTML=`
- <div class="tabs">${[['andamento','Edital ou banca'],['todos','Todos'],['josue','Josué'],['patricia','Patrícia'],['semred','Sem redação']].map(([k,n])=>`<button class="${filtroEd===k?'on':''}" onclick="filtroEd='${k}';telaEditais()">${n}</button>`).join('')}</div>
- ${lista.map(e=>{const F=FASES[e.fase]||FASES.previsto;const dias=e.prova?Math.round((new Date(e.prova+'T12:00')-new Date(hoje+'T12:00'))/864e5):null;const cr=cRed[e.redacao]||cRed.verificar;
+ <div class="tabs">${[['fortal','Fortaleza e RMF'],['andamento','Edital ou banca'],['todos','Todos'],['josue','Josué'],['patricia','Patrícia'],['semred','Sem redação']].map(([k,n])=>`<button class="${filtroEd===k?'on':''}" onclick="filtroEd='${k}';telaEditais()">${n}</button>`).join('')}</div>
+ ${avisoF}${lista.map(e=>{const F=FASES[e.fase]||FASES.previsto;const dias=e.prova?Math.round((new Date(e.prova+'T12:00')-new Date(hoje+'T12:00'))/864e5):null;const cr=cRed[e.redacao]||cRed.verificar;
  const tit=F[1]!==faseAnt?`<p class="mut" style="margin:14px 0 6px 4px;font-weight:700">${F[1]}</p>`:'';faseAnt=F[1];
  return`${tit}<div class="card"><div class="row sp"><h2 style="margin:0">${esc(e.orgao)}</h2><button class="btn sec sm" onclick="editarEdital('${e.id}')">Editar</button></div>
  <div style="margin:4px 0 6px"><b>${esc(e.cargo)}</b> <span class="mut">· ${esc(e.nivel)}</span></div>
- <span class="chip ${F[0]}">${esc(e.situacao)}</span><span class="chip ${cr[0]}">${cr[1]}</span><span class="chip">${e.quem==='ambos'?'Os dois':e.quem==='josue'?'Josué':'Patrícia'}</span>
+ <span class="chip ${F[0]}">${esc(e.situacao)}</span><span class="chip ${cr[0]}">${cr[1]}</span>${e.fortal?'<span class="chip g">📍 Fortaleza/RMF</span>':''}<span class="chip">${e.quem==='ambos'?'Os dois':e.quem==='josue'?'Josué':'Patrícia'}</span>
  ${dias!==null?`<span class="chip ${dias<60?'r':'g'}">Prova ${dias>=0?`em ${dias} dias`:'já passou'}</span>`:''}
  ${e.inscricoes?`<div style="margin-top:6px;font-size:14px">🗓️ ${esc(e.inscricoes)}</div>`:''}
  <div class="mut" style="margin-top:4px">Vagas: ${esc(e.vagas)} · Salário: ${esc(e.salario)} · Banca: ${esc(e.banca)}</div>
@@ -492,12 +499,14 @@ function editarEdital(id){
  <div class="g2"><div><label>Redação</label><select id="e_redacao">${[['nao','Não tem'],['sim','Tem'],['verificar','Verificar']].map(([v,n])=>`<option value="${v}" ${e.redacao===v?'selected':''}>${n}</option>`).join('')}</select></div>
  <div><label>Para quem</label><select id="e_quem">${[['ambos','Os dois'],['josue','Josué'],['patricia','Patrícia']].map(([v,n])=>`<option value="${v}" ${e.quem===v?'selected':''}>${n}</option>`).join('')}</select></div></div>
  ${f('prova','Data da prova','date')}${f('link','Link do edital','url')}
+ <label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--tx)"><input id="e_fortal" type="checkbox" ${e.fortal?'checked':''} style="width:auto"> Tem vaga em Fortaleza/RMF</label>
  <label>Observações</label><textarea id="e_obs" rows="2">${esc(e.obs)}</textarea>
  <button class="btn ok full" onclick="salvarEdital('${id}')">Salvar</button>
  ${id?`<button class="btn bad full" onclick="excluirEdital('${id}')">Excluir</button>`:''}<button class="btn sec full" onclick="fecharModal()">Cancelar</button>`);
 }
 function salvarEdital(id){
  const d={};['orgao','cargo','nivel','situacao','fase','inscricoes','vagas','salario','banca','redacao','quem','prova','link','obs'].forEach(k=>d[k]=document.getElementById('e_'+k).value.trim());
+ d.fortal=document.getElementById('e_fortal').checked;
  if(!d.orgao)return toast('Informe o órgão');
  if(id)Object.assign(S.editais.find(x=>x.id===id),d);else S.editais.push({id:uid(),...d});
  salvar('editais');fecharModal();render();
