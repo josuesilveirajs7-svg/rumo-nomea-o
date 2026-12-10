@@ -85,15 +85,16 @@ const BLOCO=30; // minutos por bloco do ciclo
 /* ===================== TRILHAS ===================== */
 // [nome, peso 1-5, teórica? (boa para áudio)]
 const TRILHAS={
- base:{nome:'Base comum – nível médio',m:[['Língua Portuguesa',5,0],['Raciocínio Lógico e Matemática',4,0],['Informática',3,1],['Direito Constitucional',3,1],['Direito Administrativo',3,1],['Ética no Serviço Público',1,1],['Atualidades',1,1]]},
+ base:{nome:'Núcleo comum – serve para todos',m:[['Língua Portuguesa',5,0],['Raciocínio Lógico e Matemática',4,0],['Informática',3,1],['Direito Constitucional',3,1],['Direito Administrativo',3,1],['Ética no Serviço Público',1,1],['Atualidades',1,1]]},
  inss:{nome:'INSS – Técnico do Seguro Social',m:[['Língua Portuguesa',4,0],['Raciocínio Lógico',2,0],['Informática',2,1],['Direito Constitucional',2,1],['Direito Administrativo',2,1],['Direito Previdenciário',5,1],['Lei 8.112/90',2,1],['Ética no Serviço Público',1,1]]},
  banco:{nome:'Bancária – BB / Caixa / BNB',m:[['Língua Portuguesa',4,0],['Matemática e Raciocínio Lógico',3,0],['Matemática Financeira',3,0],['Conhecimentos Bancários',4,1],['Vendas e Negociação',2,1],['Informática',2,1],['Atualidades do Mercado Financeiro',1,1],['Redação',2,0]]},
  federal:{nome:'Administrativa federal – CNU / PRF / Agências',m:[['Língua Portuguesa',4,0],['Raciocínio Lógico',3,0],['Informática',2,1],['Direito Constitucional',3,1],['Direito Administrativo',3,1],['Lei 8.112/90',2,1],['Administração Pública',3,1],['Arquivologia',2,1],['Ética no Serviço Público',1,1]]},
- fisio:{nome:'Fisioterapeuta – nível superior',m:[['Conhecimentos Específicos de Fisioterapia',5,1],['Legislação do SUS',4,1],['Saúde Pública',3,1],['Língua Portuguesa',3,0],['Ética e Código Profissional (COFFITO)',2,1],['Redação',2,0]]}
+ ace:{nome:'ACE – Agente de Endemias (Fortaleza)',m:[['Língua Portuguesa',4,0],['Raciocínio Lógico e Matemática',2,0],['Informática',2,1],['Conhecimentos sobre Fortaleza',2,1],['Saúde Pública e SUS',3,1],['Endemias e Vigilância em Saúde',5,1]]},
+ fisio:{nome:'Fisioterapeuta – nível superior',m:[['Conhecimentos Específicos de Fisioterapia',5,1],['Saúde Pública e SUS',5,1],['Língua Portuguesa',3,0],['Ética e Código Profissional (COFFITO)',2,1],['Redação',2,0]]}
 };
 
 /* ===================== EDITAIS (varredura dez/2026) ===================== */
-const EDITAIS_VER=2;
+const EDITAIS_VER=3;
 const EDITAIS_ANTIGOS=['INSS','CNU 3 (Governo Federal)','PRF','ANAC','ANA','Banco Central','BNB (Banco do Nordeste)','Banco do Brasil','Caixa','ALECE (Assembleia do CE)','Prefeituras / EBSERH / SESA-CE'];
 // fase: inscricoes | edital | banca | autorizado | solicitado | previsto | monitorar | encerrado
 const EDITAIS_INI=[
@@ -111,6 +112,7 @@ const EDITAIS_INI=[
  {fase:'banca',orgao:'CREA MS',cargo:'Assistente Administrativo',nivel:'Médio',situacao:'Banca definida',inscricoes:'Edital previsto',vagas:'Imediatas + CR',banca:'INEPAM',redacao:'verificar',salario:'Ver edital',quem:'ambos',obs:'Lotação em Mato Grosso do Sul.'},
  // ---- Autorizados / solicitados / previstos ----
  {fase:'solicitado',orgao:'INSS',cargo:'Técnico do Seguro Social',nivel:'Médio',situacao:'Solicitado',inscricoes:'Sem data',vagas:'8.501 pedidas',banca:'A definir (última: Cebraspe 2022)',redacao:'nao',salario:'R$ 6.355',quem:'ambos',obs:'Sem autorização oficial ainda. Prova de 2022 só objetiva. Melhor alvo para quem não quer redação.'},
+ {fase:'previsto',orgao:'Prefeitura de Fortaleza (SMS)',cargo:'Agente de Combate às Endemias (ACE)',nivel:'Médio + curso introdutório',situacao:'Aguardando confirmação',inscricoes:'Sem anúncio oficial encontrado até 10/12/2026',vagas:'A definir (a lei prevê 1.524 cargos de ACE)',banca:'A definir (seleções da Prefeitura costumam ser do IMPARH)',redacao:'verificar',salario:'Piso nacional R$ 3.242 (2026)',quem:'josue',obs:'Fica em Fortaleza. Use a trilha ACE. Prova costuma ter Português, Informática, Raciocínio Lógico, Conhecimentos sobre Fortaleza e Específicos (endemias, SUS, vigilância). O curso introdutório é feito depois de aprovado.'},
  {fase:'previsto',orgao:'CNU 3 (Governo Federal)',cargo:'Blocos de nível médio',nivel:'Médio',situacao:'Previsto 2027',inscricoes:'Sem data',vagas:'2 a 3 mil (total)',banca:'A definir',redacao:'verificar',salario:'Varia',quem:'ambos',obs:'Depende do Orçamento 2027.'},
  {fase:'solicitado',orgao:'PRF',cargo:'Agente Administrativo',nivel:'Médio',situacao:'Solicitado',inscricoes:'Sem data',vagas:'264 pedidas',banca:'A definir',redacao:'verificar',salario:'R$ 5.173',quem:'ambos',obs:''},
  {fase:'previsto',orgao:'Polícia Federal',cargo:'Agente Administrativo',nivel:'Médio',situacao:'Previsto',inscricoes:'Sem data',vagas:'192 (médio e superior)',banca:'A definir',redacao:'verificar',salario:'Ver edital',quem:'ambos',obs:''},
@@ -127,6 +129,8 @@ const EDITAIS_INI=[
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 function hojeISO(d=new Date()){const z=new Date(d.getTime()-d.getTimezoneOffset()*60000);return z.toISOString().slice(0,10)}
 function somaDias(iso,n){const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return hojeISO(d)}
+const CANON={'raciocínio lógico e matemática':'rlm','raciocínio lógico':'rlm','matemática e raciocínio lógico':'rlm','legislação do sus':'sus','saúde pública':'sus','saúde pública e sus':'sus'};
+const chave=n=>{const k=(n||'').trim().toLowerCase();return CANON[k]||k};
 function materiasDe(trilha){return TRILHAS[trilha].m.map(([nome,peso,teo])=>({id:uid(),nome,peso,nivel:1,teorica:!!teo,link:''}))}
 function perfilPadrao(nome,trilha,horas,audio){return{nome,trilha,horas,audio,materias:materiasDe(trilha),sessoes:[],revisoes:[],cicloPos:0,metaQuestoes:60,upd:0}}
 function estadoPadrao(){return{
@@ -138,10 +142,11 @@ function estadoPadrao(){return{
 let S;try{S=JSON.parse(localStorage.getItem('rumo_estado'))}catch(e){}
 if(!S||!S.perfis)S=estadoPadrao();
 function migrarEditais(){
- if((S.editaisVer||1)>=EDITAIS_VER)return false;
- const nomesNovos=EDITAIS_INI.map(e=>e.orgao);
+ const v=S.editaisVer||1;if(v>=EDITAIS_VER)return false;
+ if(v>=2){const ex=S.editais.map(e=>e.orgao+'|'+e.cargo);EDITAIS_INI.forEach(e=>{if(!ex.includes(e.orgao+'|'+e.cargo))S.editais.push({id:uid(),prova:'',link:'',...e})})}
+ else{const nomesNovos=EDITAIS_INI.map(e=>e.orgao);
  const meus=(S.editais||[]).filter(e=>!EDITAIS_ANTIGOS.includes(e.orgao)&&!nomesNovos.includes(e.orgao));
- S.editais=EDITAIS_INI.map(e=>{const v=(S.editais||[]).find(x=>x.orgao===e.orgao);return{id:v?v.id:uid(),prova:'',link:v&&v.link||'',...e,prova:(v&&v.prova)||e.prova||''}}).concat(meus);
+ S.editais=EDITAIS_INI.map(e=>{const o=(S.editais||[]).find(x=>x.orgao===e.orgao);return{id:o?o.id:uid(),link:o&&o.link||'',...e,prova:(o&&o.prova)||e.prova||''}}).concat(meus)}
  S.editaisVer=EDITAIS_VER;S.editaisUpd=Date.now();localStorage.setItem('rumo_estado',JSON.stringify(S));return true;
 }
 migrarEditais();
@@ -310,22 +315,34 @@ function telaMaterias(){
  const p=P();
  document.getElementById('app').innerHTML=`
  <div class="card"><h2>Trilha</h2><select id="selTr">${Object.entries(TRILHAS).map(([k,t])=>`<option value="${k}" ${p.trilha===k?'selected':''}>${t.nome}</option>`).join('')}</select>
- <div class="row" style="margin-top:8px"><button class="btn sm" onclick="aplicarTrilha(0)">Trocar matérias</button><button class="btn sec sm" onclick="aplicarTrilha(1)">Só adicionar as que faltam</button></div>
+ <div class="row" style="margin-top:8px"><button class="btn sm" onclick="aplicarTrilha(0)">Mudar para esta trilha</button><button class="btn sec sm" onclick="aplicarTrilha(1)">Só somar as matérias</button></div>
  <p class="mut" style="margin-top:8px">Peso = quanto cai na prova. Nível = quanto você já domina (1 a 5). O ciclo dá mais tempo para peso alto e nível baixo.</p></div>
  <div class="card"><h2>Suas matérias</h2>
  ${p.materias.map(m=>{const d=desempenho(p,m.id);return`<div class="li"><div style="flex:1"><b>${esc(m.nome)}</b> ${m.teorica?'<span class="chip">áudio ok</span>':''}
- <div class="mut">Peso ${m.peso} · Nível ${m.nivel} · ${Math.round(d.min/60*10)/10} h · ${d.q?`${d.pct}% em ${d.q} questões`:'sem questões'}</div></div>
+ <div class="mut">${m.peso?'Peso '+m.peso:'⏸️ Pausada'} · Nível ${m.nivel} · ${Math.round(d.min/60*10)/10} h · ${d.q?`${d.pct}% em ${d.q} questões`:'sem questões'}</div></div>
  <button class="btn sec sm" onclick="editarMateria('${m.id}')">Editar</button></div>`}).join('')}
  <button class="btn full" onclick="editarMateria('')">+ Nova matéria</button>
  <button class="btn sec full" onclick="nivelarPorDesempenho()">Atualizar níveis pelo desempenho</button></div>
+ <div class="card"><h2>🧩 O que cai em cada concurso</h2>${tabelaComum()}</div>
  <div class="card"><h2>🧪 Teste de nível</h2><p class="mut">Para cada matéria, faça 10 a 20 questões no Gran (filtro: sua banca-alvo, nível médio) e registre como "Questões". Depois toque em "Atualizar níveis pelo desempenho". A partir de 20 questões o app ajusta: 85%+ → 5 · 70% → 4 · 55% → 3 · 40% → 2 · abaixo → 1.</p></div>`;
 }
 function aplicarTrilha(add){
  const p=P(),k=document.getElementById('selTr').value;
- if(!add&&!confirm('Substituir suas matérias pelas da trilha? O histórico de estudos continua, mas fica sem matéria ligada.'))return;
- if(add){const nomes=p.materias.map(m=>m.nome);materiasDe(k).forEach(m=>{if(!nomes.includes(m.nome))p.materias.push(m)})}
- else{const velhas=p.materias;p.materias=materiasDe(k).map(m=>{const v=velhas.find(x=>x.nome===m.nome);return v?{...m,id:v.id,nivel:v.nivel,link:v.link}:m})}
- p.trilha=k;p.cicloPos=0;salvar();render();toast('Trilha aplicada');
+ if(!add&&!confirm('Trocar para esta trilha? O que você já estudou continua valendo: matérias iguais mantêm histórico, nível e revisões. As que não fazem parte da nova trilha ficam pausadas (peso 0).'))return;
+ const novas=materiasDe(k);let herd=0;
+ novas.forEach(n=>{const v=p.materias.find(x=>chave(x.nome)===chave(n.nome));
+  if(v){herd++;if(!add){v.peso=n.peso;v.teorica=n.teorica}}else p.materias.push(n)});
+ if(!add){const ks=novas.map(n=>chave(n.nome));p.materias.forEach(m=>{if(!ks.includes(chave(m.nome)))m.peso=0});
+  p.materias.sort((a,b)=>b.peso-a.peso);p.trilha=k}
+ p.cicloPos=0;salvar();render();toast(`${herd} matéria(s) aproveitada(s) com histórico`);
+}
+function tabelaComum(){
+ const ks=Object.keys(TRILHAS),ab={base:'Núcleo',inss:'INSS',banco:'Banco',federal:'Federal',ace:'ACE',fisio:'Fisio'};
+ const linhas={};ks.forEach(t=>TRILHAS[t].m.forEach(([n])=>{const c=chave(n);(linhas[c]=linhas[c]||{n,ts:new Set()}).ts.add(t)}));
+ const arr=Object.values(linhas).sort((a,b)=>b.ts.size-a.ts.size);
+ return `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><tr><th style="text-align:left;padding:4px">Matéria</th>${ks.map(k=>`<th style="padding:4px 2px">${ab[k]||k}</th>`).join('')}</tr>
+ ${arr.map(l=>`<tr style="border-top:1px solid var(--bd);${l.ts.size>=5?'background:#dcf5ec':''}"><td style="padding:5px 4px">${esc(l.n)}</td>${ks.map(k=>`<td style="text-align:center">${l.ts.has(k)?'✓':''}</td>`).join('')}</tr>`).join('')}</table></div>
+ <p class="mut" style="margin-top:6px">Verde = cai em quase todos. Estudando essas, você avança para qualquer concurso.</p>`;
 }
 function editarMateria(id){
  const p=P(),m=id?mat(p,id):{nome:'',peso:3,nivel:1,teorica:true,link:''};
