@@ -93,18 +93,34 @@ const TRILHAS={
 };
 
 /* ===================== EDITAIS (varredura dez/2026) ===================== */
+const EDITAIS_VER=2;
+const EDITAIS_ANTIGOS=['INSS','CNU 3 (Governo Federal)','PRF','ANAC','ANA','Banco Central','BNB (Banco do Nordeste)','Banco do Brasil','Caixa','ALECE (Assembleia do CE)','Prefeituras / EBSERH / SESA-CE'];
+// fase: inscricoes | edital | banca | autorizado | solicitado | previsto | monitorar | encerrado
 const EDITAIS_INI=[
- {orgao:'INSS',cargo:'Técnico do Seguro Social',nivel:'Médio',situacao:'Solicitado',vagas:'8.501 pedidas',banca:'A definir (última: Cebraspe 2022)',redacao:'nao',salario:'R$ 6.355',quem:'ambos',obs:'Sem autorização oficial ainda. Prova de 2022 só objetiva. Melhor encaixe para quem não quer redação.'},
- {orgao:'CNU 3 (Governo Federal)',cargo:'Blocos de nível médio',nivel:'Médio',situacao:'Previsto 2027',vagas:'2 a 3 mil (total)',banca:'A definir',redacao:'verificar',salario:'Varia',quem:'ambos',obs:'Depende do Orçamento 2027. Conferir no edital se o bloco de nível médio terá discursiva.'},
- {orgao:'PRF',cargo:'Agente Administrativo',nivel:'Médio',situacao:'Solicitado',vagas:'264 pedidas',banca:'A definir',redacao:'verificar',salario:'R$ 5.173',quem:'ambos',obs:''},
- {orgao:'ANAC',cargo:'Técnico Administrativo',nivel:'Médio',situacao:'Solicitado',vagas:'A definir',banca:'A definir',redacao:'verificar',salario:'R$ 7.648',quem:'ambos',obs:'Agências reguladoras costumam ter lotação em Brasília/capitais.'},
- {orgao:'ANA',cargo:'Técnico Administrativo',nivel:'Médio',situacao:'Solicitado',vagas:'A definir',banca:'A definir',redacao:'verificar',salario:'R$ 8.260',quem:'ambos',obs:''},
- {orgao:'Banco Central',cargo:'Técnico',nivel:'Médio',situacao:'Autorizado',vagas:'50',banca:'A definir',redacao:'verificar',salario:'Ver edital',quem:'ambos',obs:'Edital previsto até 03/01/2027. Concorrência alta.'},
- {orgao:'BNB (Banco do Nordeste)',cargo:'Analista Bancário I',nivel:'Médio',situacao:'Possível 2027',vagas:'~400',banca:'A definir (última: Cesgranrio)',redacao:'sim',salario:'R$ 3.788 (30h)',quem:'patricia',obs:'Sede em Fortaleza. 2024 teve redação eliminatória.'},
- {orgao:'Banco do Brasil',cargo:'Escriturário',nivel:'Médio',situacao:'Esperado 2027',vagas:'A definir',banca:'A definir',redacao:'sim',salario:'Ver edital',quem:'patricia',obs:'Costuma ter redação.'},
- {orgao:'Caixa',cargo:'Técnico Bancário',nivel:'Médio',situacao:'Previsto 2027',vagas:'A definir',banca:'A definir',redacao:'sim',salario:'R$ 3.762',quem:'patricia',obs:'Costuma ter redação.'},
- {orgao:'ALECE (Assembleia do CE)',cargo:'Técnico Legislativo',nivel:'Médio',situacao:'Previsto no PLOA 2027',vagas:'A definir',banca:'A definir',redacao:'verificar',salario:'Ver edital',quem:'ambos',obs:'Fica em Fortaleza.'},
- {orgao:'Prefeituras / EBSERH / SESA-CE',cargo:'Fisioterapeuta',nivel:'Superior',situacao:'Monitorar',vagas:'—',banca:'—',redacao:'verificar',salario:'—',quem:'patricia',obs:'Acompanhar editais de saúde no CE e hospitais universitários.'}
+ // ---- Edital publicado / inscrições ----
+ {fase:'inscricoes',orgao:'IFG (Goiás)',cargo:'Técnico-Administrativo em Educação',nivel:'Médio',situacao:'Edital publicado',inscricoes:'24/11 a 23/12/2026',vagas:'Ver edital',banca:'Instituto AOCP',redacao:'verificar',salario:'Ver edital',quem:'ambos',obs:'Federal, lotação em Goiás. Bom para treinar prova real.'},
+ {fase:'inscricoes',orgao:'Cofen (Brasília)',cargo:'Assistente Administrativo',nivel:'Médio',situacao:'Edital publicado',inscricoes:'26/11/2026 a 11/01/2027',vagas:'Ver edital',banca:'Quadrix',redacao:'verificar',salario:'Ver edital',quem:'ambos',obs:'Conselho federal, lotação no DF.'},
+ {fase:'inscricoes',orgao:'FURG (Rio Grande-RS)',cargo:'Técnico-Administrativo em Educação',nivel:'Médio/Técnico',situacao:'Edital publicado',inscricoes:'14/12/2026 a 04/01/2027',prova:'2027-03-21',vagas:'5',banca:'Ver edital',redacao:'verificar',salario:'até R$ 5.215',quem:'ambos',obs:''},
+ {fase:'inscricoes',orgao:'IF Sudeste MG',cargo:'Técnico-Administrativo em Educação',nivel:'Médio',situacao:'Edital publicado',inscricoes:'21/12/2026 a 04/02/2027',prova:'2027-03-21',vagas:'28 (médio e superior)',banca:'Ver edital',redacao:'verificar',salario:'Ver edital',quem:'ambos',obs:'Edital nº 10/2026.'},
+ {fase:'inscricoes',orgao:'IFFar (RS)',cargo:'Técnico-Administrativo em Educação',nivel:'Médio',situacao:'Edital publicado',inscricoes:'a partir de 21/12/2026',vagas:'30',banca:'Ver edital',redacao:'verificar',salario:'até R$ 5.215',quem:'ambos',obs:''},
+ // ---- Banca definida ----
+ {fase:'banca',orgao:'Banco Central',cargo:'Técnico',nivel:'Médio',situacao:'Banca definida – edital iminente',inscricoes:'Edital previsto até 30/12/2026 (prazo máx. 03/01/2027)',vagas:'50',banca:'FGV',redacao:'verificar',salario:'R$ 8.300',quem:'ambos',obs:'Lula vetou a exigência de nível superior (Lei 15.563/2026), mas o Congresso ainda pode derrubar o veto. Prova pode ser a partir de março/2027. Concorrência altíssima.'},
+ {fase:'banca',orgao:'EBSERH / HU Brasil',cargo:'Fisioterapeuta e cargos administrativos',nivel:'Médio e superior',situacao:'Banca definida',inscricoes:'Edital previsto em 2027',vagas:'A definir',banca:'FGV',redacao:'verificar',salario:'Fisio: R$ 6.264 (30h, último)',quem:'ambos',obs:'Concurso nacional em hospitais universitários (tem HU em Fortaleza). Ótimo para a Patrícia.'},
+ {fase:'banca',orgao:'PGE Bahia',cargo:'Assistente de Procuradoria',nivel:'Médio',situacao:'Banca contratada',inscricoes:'Edital a qualquer momento',vagas:'50',banca:'FCC',redacao:'sim',salario:'Ver edital',quem:'patricia',obs:'Em 2013 teve redação eliminatória para Assistente. Lotação na Bahia.'},
+ {fase:'banca',orgao:'ITERPA (Pará)',cargo:'Assistente (nível médio)',nivel:'Médio',situacao:'Banca definida',inscricoes:'Edital previsto',vagas:'74 + CR',banca:'Instituto AOCP',redacao:'verificar',salario:'Ver edital',quem:'ambos',obs:''},
+ {fase:'banca',orgao:'CREA MS',cargo:'Assistente Administrativo',nivel:'Médio',situacao:'Banca definida',inscricoes:'Edital previsto',vagas:'Imediatas + CR',banca:'INEPAM',redacao:'verificar',salario:'Ver edital',quem:'ambos',obs:'Lotação em Mato Grosso do Sul.'},
+ // ---- Autorizados / solicitados / previstos ----
+ {fase:'solicitado',orgao:'INSS',cargo:'Técnico do Seguro Social',nivel:'Médio',situacao:'Solicitado',inscricoes:'Sem data',vagas:'8.501 pedidas',banca:'A definir (última: Cebraspe 2022)',redacao:'nao',salario:'R$ 6.355',quem:'ambos',obs:'Sem autorização oficial ainda. Prova de 2022 só objetiva. Melhor alvo para quem não quer redação.'},
+ {fase:'previsto',orgao:'CNU 3 (Governo Federal)',cargo:'Blocos de nível médio',nivel:'Médio',situacao:'Previsto 2027',inscricoes:'Sem data',vagas:'2 a 3 mil (total)',banca:'A definir',redacao:'verificar',salario:'Varia',quem:'ambos',obs:'Depende do Orçamento 2027.'},
+ {fase:'solicitado',orgao:'PRF',cargo:'Agente Administrativo',nivel:'Médio',situacao:'Solicitado',inscricoes:'Sem data',vagas:'264 pedidas',banca:'A definir',redacao:'verificar',salario:'R$ 5.173',quem:'ambos',obs:''},
+ {fase:'previsto',orgao:'Polícia Federal',cargo:'Agente Administrativo',nivel:'Médio',situacao:'Previsto',inscricoes:'Sem data',vagas:'192 (médio e superior)',banca:'A definir',redacao:'verificar',salario:'Ver edital',quem:'ambos',obs:''},
+ {fase:'solicitado',orgao:'ANAC',cargo:'Técnico Administrativo',nivel:'Médio',situacao:'Solicitado',inscricoes:'Sem data',vagas:'A definir',banca:'A definir',redacao:'verificar',salario:'R$ 7.648',quem:'ambos',obs:''},
+ {fase:'solicitado',orgao:'ANA',cargo:'Técnico Administrativo',nivel:'Médio',situacao:'Solicitado',inscricoes:'Sem data',vagas:'A definir',banca:'A definir',redacao:'verificar',salario:'R$ 8.260',quem:'ambos',obs:''},
+ {fase:'previsto',orgao:'BNB (Banco do Nordeste)',cargo:'Analista Bancário I',nivel:'Médio',situacao:'Possível 2027',inscricoes:'Sem data',vagas:'~400',banca:'A definir (última: Cesgranrio)',redacao:'sim',salario:'R$ 3.788 (30h)',quem:'patricia',obs:'Sede em Fortaleza. 2024 teve redação eliminatória.'},
+ {fase:'previsto',orgao:'Banco do Brasil',cargo:'Escriturário',nivel:'Médio',situacao:'Esperado 2027',inscricoes:'Sem data',vagas:'A definir',banca:'Em escolha',redacao:'sim',salario:'Ver edital',quem:'patricia',obs:'Costuma ter redação.'},
+ {fase:'previsto',orgao:'Caixa',cargo:'Técnico Bancário',nivel:'Médio',situacao:'Previsto 2027',inscricoes:'Sem data',vagas:'A definir',banca:'A definir',redacao:'sim',salario:'R$ 3.762',quem:'patricia',obs:'Costuma ter redação.'},
+ {fase:'monitorar',orgao:'Prefeituras / SESA-CE',cargo:'Fisioterapeuta',nivel:'Superior',situacao:'Monitorar',inscricoes:'—',vagas:'—',banca:'—',redacao:'verificar',salario:'—',quem:'patricia',obs:'Acompanhar editais de saúde no Ceará.'},
+ {fase:'encerrado',orgao:'ALECE (Assembleia do CE)',cargo:'Técnico Legislativo',nivel:'Médio',situacao:'Edital 2026 já realizado',inscricoes:'Encerradas',vagas:'—',banca:'Idecan',redacao:'verificar',salario:'—',quem:'ambos',obs:'Serve para baixar a prova e treinar o estilo da banca.'}
 ];
 
 /* ===================== ESTADO ===================== */
@@ -118,9 +134,17 @@ function estadoPadrao(){return{
   josue:perfilPadrao('Josué','base',{dom:120,seg:60,ter:60,qua:60,qui:60,sex:60,sab:120},{dom:0,seg:120,ter:120,qua:120,qui:120,sex:120,sab:0}),
   patricia:perfilPadrao('Patrícia','base',{dom:120,seg:60,ter:60,qua:60,qui:60,sex:60,sab:120},{dom:0,seg:0,ter:0,qua:0,qui:0,sex:0,sab:0})
  },
- editais:EDITAIS_INI.map(e=>({id:uid(),prova:'',link:'',...e})),editaisUpd:0}}
+ editais:EDITAIS_INI.map(e=>({id:uid(),prova:'',link:'',...e})),editaisUpd:0,editaisVer:EDITAIS_VER}}
 let S;try{S=JSON.parse(localStorage.getItem('rumo_estado'))}catch(e){}
 if(!S||!S.perfis)S=estadoPadrao();
+function migrarEditais(){
+ if((S.editaisVer||1)>=EDITAIS_VER)return false;
+ const nomesNovos=EDITAIS_INI.map(e=>e.orgao);
+ const meus=(S.editais||[]).filter(e=>!EDITAIS_ANTIGOS.includes(e.orgao)&&!nomesNovos.includes(e.orgao));
+ S.editais=EDITAIS_INI.map(e=>{const v=(S.editais||[]).find(x=>x.orgao===e.orgao);return{id:v?v.id:uid(),prova:'',link:v&&v.link||'',...e,prova:(v&&v.prova)||e.prova||''}}).concat(meus);
+ S.editaisVer=EDITAIS_VER;S.editaisUpd=Date.now();localStorage.setItem('rumo_estado',JSON.stringify(S));return true;
+}
+migrarEditais();
 let EU=localStorage.getItem('rumo_eu')||'';
 let CODIGO=localStorage.getItem('rumo_codigo')||'casal-silveira';
 let ABA='hoje';
@@ -151,10 +175,10 @@ async function sincronizar(manual){
     if(rp&&(rp.upd||0)>(lp.upd||0)){S.perfis[k]=rp;mudouLocal=true}
     else if(!rp||(lp.upd||0)>(rp.upd||0))precisaEnviar=true;
    }
-   if((R.editaisUpd||0)>(S.editaisUpd||0)&&R.editais){S.editais=R.editais;S.editaisUpd=R.editaisUpd;mudouLocal=true}
+   if((R.editaisUpd||0)>(S.editaisUpd||0)&&R.editais){S.editais=R.editais;S.editaisUpd=R.editaisUpd;S.editaisVer=R.editaisVer||1;mudouLocal=true}
    else if((S.editaisUpd||0)>(R.editaisUpd||0))precisaEnviar=true;
   }
-  if(mudouLocal){localStorage.setItem('rumo_estado',JSON.stringify(S));render()}
+  if(mudouLocal){if(migrarEditais())precisaEnviar=true;localStorage.setItem('rumo_estado',JSON.stringify(S));render()}
   if(precisaEnviar){
    const w=await fetch(`${SB_URL}/rest/v1/estudos_sync`,{method:'POST',headers:{...H,Prefer:'resolution=merge-duplicates'},body:JSON.stringify({id:CODIGO,dados:S,atualizado_em:new Date().toISOString()})});
    if(!w.ok)throw new Error(w.status);
@@ -418,29 +442,35 @@ function telaSemana(){
 function apagarSessao(id){if(!confirm('Apagar este registro?'))return;P().sessoes=P().sessoes.filter(s=>s.id!==id);salvar();render()}
 
 /* ===================== EDITAIS ===================== */
-let filtroEd='todos';
+let filtroEd='andamento';
+const FASES={inscricoes:['g','📝 Inscrições/edital',1],edital:['g','📄 Edital publicado',2],banca:['y','🏛️ Banca definida',3],autorizado:['y','✅ Autorizado',4],solicitado:['','📨 Solicitado',5],previsto:['','🔮 Previsto',6],monitorar:['','👀 Monitorar',7],encerrado:['r','⛔ Encerrado',8]};
 function telaEditais(){
  const hoje=hojeISO();
- const lista=S.editais.filter(e=>filtroEd==='todos'||(filtroEd==='semred'?e.redacao==='nao'||e.redacao==='verificar':e.quem===filtroEd||e.quem==='ambos'));
+ const ok=e=>filtroEd==='todos'||(filtroEd==='andamento'?['inscricoes','edital','banca'].includes(e.fase):filtroEd==='semred'?e.redacao!=='sim':e.quem===filtroEd||e.quem==='ambos');
+ const lista=S.editais.filter(ok).sort((a,b)=>((FASES[a.fase]||FASES.previsto)[2])-((FASES[b.fase]||FASES.previsto)[2]));
  const cRed={nao:['g','Sem redação'],sim:['r','Tem redação'],verificar:['y','Redação: verificar']};
+ let faseAnt='';
  document.getElementById('app').innerHTML=`
- <div class="tabs">${[['todos','Todos'],['josue','Josué'],['patricia','Patrícia'],['semred','Sem redação']].map(([k,n])=>`<button class="${filtroEd===k?'on':''}" onclick="filtroEd='${k}';telaEditais()">${n}</button>`).join('')}</div>
- ${lista.map(e=>{const dias=e.prova?Math.round((new Date(e.prova+'T12:00')-new Date(hoje+'T12:00'))/864e5):null;const cr=cRed[e.redacao]||cRed.verificar;
- return`<div class="card"><div class="row sp"><h2 style="margin:0">${esc(e.orgao)}</h2><button class="btn sec sm" onclick="editarEdital('${e.id}')">Editar</button></div>
+ <div class="tabs">${[['andamento','Edital ou banca'],['todos','Todos'],['josue','Josué'],['patricia','Patrícia'],['semred','Sem redação']].map(([k,n])=>`<button class="${filtroEd===k?'on':''}" onclick="filtroEd='${k}';telaEditais()">${n}</button>`).join('')}</div>
+ ${lista.map(e=>{const F=FASES[e.fase]||FASES.previsto;const dias=e.prova?Math.round((new Date(e.prova+'T12:00')-new Date(hoje+'T12:00'))/864e5):null;const cr=cRed[e.redacao]||cRed.verificar;
+ const tit=F[1]!==faseAnt?`<p class="mut" style="margin:14px 0 6px 4px;font-weight:700">${F[1]}</p>`:'';faseAnt=F[1];
+ return`${tit}<div class="card"><div class="row sp"><h2 style="margin:0">${esc(e.orgao)}</h2><button class="btn sec sm" onclick="editarEdital('${e.id}')">Editar</button></div>
  <div style="margin:4px 0 6px"><b>${esc(e.cargo)}</b> <span class="mut">· ${esc(e.nivel)}</span></div>
- <span class="chip">${esc(e.situacao)}</span><span class="chip ${cr[0]}">${cr[1]}</span><span class="chip">${e.quem==='ambos'?'Os dois':e.quem==='josue'?'Josué':'Patrícia'}</span>
+ <span class="chip ${F[0]}">${esc(e.situacao)}</span><span class="chip ${cr[0]}">${cr[1]}</span><span class="chip">${e.quem==='ambos'?'Os dois':e.quem==='josue'?'Josué':'Patrícia'}</span>
  ${dias!==null?`<span class="chip ${dias<60?'r':'g'}">Prova ${dias>=0?`em ${dias} dias`:'já passou'}</span>`:''}
- <div class="mut" style="margin-top:6px">Vagas: ${esc(e.vagas)} · Salário: ${esc(e.salario)} · Banca: ${esc(e.banca)}</div>
+ ${e.inscricoes?`<div style="margin-top:6px;font-size:14px">🗓️ ${esc(e.inscricoes)}</div>`:''}
+ <div class="mut" style="margin-top:4px">Vagas: ${esc(e.vagas)} · Salário: ${esc(e.salario)} · Banca: ${esc(e.banca)}</div>
  ${e.obs?`<div class="mut" style="margin-top:4px">${esc(e.obs)}</div>`:''}
- ${e.link?`<a href="${esc(e.link)}" target="_blank" class="mut">Abrir edital/notícia ↗</a>`:''}</div>`}).join('')}
+ ${e.link?`<a href="${esc(e.link)}" target="_blank" class="mut">Abrir edital/notícia ↗</a>`:''}</div>`}).join('')||'<p class="mut">Nada neste filtro.</p>'}
  <button class="btn full" onclick="editarEdital('')">+ Adicionar concurso</button>
- <p class="mut" style="margin-top:10px">Lista inicial: varredura de dez/2026. Situações mudam rápido — atualize quando sair autorização, banca ou edital.</p>`;
+ <p class="mut" style="margin-top:10px">Atualizado em 10/12/2026. Antes de se inscrever, confira o edital oficial: datas, lotação e se tem redação.</p>`;
 }
 function editarEdital(id){
- const e=id?S.editais.find(x=>x.id===id):{orgao:'',cargo:'',nivel:'Médio',situacao:'Previsto',vagas:'',banca:'',redacao:'verificar',salario:'',quem:'ambos',obs:'',prova:'',link:''};
+ const e=id?S.editais.find(x=>x.id===id):{fase:'previsto',inscricoes:'',orgao:'',cargo:'',nivel:'Médio',situacao:'Previsto',vagas:'',banca:'',redacao:'verificar',salario:'',quem:'ambos',obs:'',prova:'',link:''};
  const f=(k,n,t='text')=>`<label>${n}</label><input id="e_${k}" type="${t}" value="${esc(e[k])}">`;
  abrirModal(`<h3>${id?'Editar':'Novo'} concurso</h3>${f('orgao','Órgão')}${f('cargo','Cargo')}
  <div class="g2"><div>${f('nivel','Nível')}</div><div>${f('situacao','Situação')}</div></div>
+ <label>Fase</label><select id="e_fase">${Object.entries(FASES).map(([k,v])=>`<option value="${k}" ${e.fase===k?'selected':''}>${v[1]}</option>`).join('')}</select>${f('inscricoes','Inscrições / próximos passos')}
  <div class="g2"><div>${f('vagas','Vagas')}</div><div>${f('salario','Salário')}</div></div>${f('banca','Banca')}
  <div class="g2"><div><label>Redação</label><select id="e_redacao">${[['nao','Não tem'],['sim','Tem'],['verificar','Verificar']].map(([v,n])=>`<option value="${v}" ${e.redacao===v?'selected':''}>${n}</option>`).join('')}</select></div>
  <div><label>Para quem</label><select id="e_quem">${[['ambos','Os dois'],['josue','Josué'],['patricia','Patrícia']].map(([v,n])=>`<option value="${v}" ${e.quem===v?'selected':''}>${n}</option>`).join('')}</select></div></div>
@@ -450,7 +480,7 @@ function editarEdital(id){
  ${id?`<button class="btn bad full" onclick="excluirEdital('${id}')">Excluir</button>`:''}<button class="btn sec full" onclick="fecharModal()">Cancelar</button>`);
 }
 function salvarEdital(id){
- const d={};['orgao','cargo','nivel','situacao','vagas','salario','banca','redacao','quem','prova','link','obs'].forEach(k=>d[k]=document.getElementById('e_'+k).value.trim());
+ const d={};['orgao','cargo','nivel','situacao','fase','inscricoes','vagas','salario','banca','redacao','quem','prova','link','obs'].forEach(k=>d[k]=document.getElementById('e_'+k).value.trim());
  if(!d.orgao)return toast('Informe o órgão');
  if(id)Object.assign(S.editais.find(x=>x.id===id),d);else S.editais.push({id:uid(),...d});
  salvar('editais');fecharModal();render();
