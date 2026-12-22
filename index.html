@@ -441,7 +441,7 @@ function telaQuestoes(){
 // a chave da IA fica só neste celular: nunca entra em S (que é sincronizado)
 const MODELOS=['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite'];
 let rTema='',rAtual=null,rOcupado=false,rErro='';
-function lerResumos(){try{return JSON.parse(localStorage.getItem('rumo_resumos'))||[]}catch(e){return[]}}
+function lerResumos(){try{return(JSON.parse(localStorage.getItem('rumo_resumos'))||[]).filter(x=>x.fonte==='IA (Gemini)')}catch(e){return[]}}
 function gravarResumos(l){try{localStorage.setItem('rumo_resumos',JSON.stringify(l.slice(0,30)))}catch(e){}}
 function formatar(t){
  let h='',lista=false;
@@ -470,21 +470,15 @@ async function resumoIA(tema,chaveIA){
  }
  throw new Error([400,401,403].includes(ultimo)?'A chave da IA foi recusada. Confira se copiou a chave inteira.':ultimo===429?'O limite grátis da IA acabou por agora. Tente mais tarde.':'A IA não respondeu. Tente de novo.');
 }
-async function resumoWiki(tema){
- const r=await fetch('https://pt.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&prop=extracts&exintro=1&explaintext=1&gsrsearch='+encodeURIComponent(tema));
- if(!r.ok)throw new Error('A Wikipédia não respondeu. Tente de novo.');
- const d=await r.json(),pg=Object.values(d.query?.pages||{})[0];
- if(!pg||!pg.extract)throw new Error('Não achei esse assunto na Wikipédia. Tente escrever de outro jeito.');
- return{texto:pg.extract.trim(),fonte:'Wikipédia: '+pg.title,link:'https://pt.wikipedia.org/?curid='+pg.pageid};
-}
 async function buscarResumo(){
  const tema=rTema.trim();
  if(rOcupado)return;
  if(!tema)return toast('Digite um assunto');
+ const k=localStorage.getItem('rumo_gemini');
+ if(!k)return toast('Primeiro ative a IA com a sua chave');
  rOcupado=true;rErro='';rAtual=null;verResumo();
  try{
-  const k=localStorage.getItem('rumo_gemini');
-  const res=k?{texto:await resumoIA(tema,k),fonte:'IA (Gemini)',link:''}:await resumoWiki(tema);
+  const res={texto:await resumoIA(tema,k),fonte:'IA (Gemini)'};
   rAtual={tema,data:hojeISO(),...res};
   gravarResumos([rAtual,...lerResumos().filter(x=>x.tema.toLowerCase()!==tema.toLowerCase())]);
  }catch(e){rErro=!navigator.onLine?'Sem internet. Os resumos salvos continuam abaixo.':e instanceof TypeError?'Falha de conexão. Tente de novo.':e.message}
@@ -504,12 +498,11 @@ function telaResumo(){
  ${rErro?`<div class="alert">${esc(rErro)}</div>`:''}
  ${a?`<div class="card"><div class="big" style="font-size:19px">${esc(a.tema)}</div><p class="mut" style="margin-bottom:8px">${esc(a.fonte)} · confira no seu material antes de decorar</p>
  ${formatar(a.texto)}
- ${a.link?`<p><a href="${esc(a.link)}" target="_blank" rel="noopener">Ler na Wikipédia ↗</a></p>`:''}
  <p style="margin-top:8px"><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(a.tema+' aula concurso')}" target="_blank" rel="noopener">▶ Procurar aulas no YouTube</a></p>
  <button class="btn bad sm" style="margin-top:10px" onclick="apagarResumo()">Apagar este resumo</button></div>`:''}
  ${lista.length?`<div class="card"><h2>Salvos neste celular</h2>${lista.map((x,i)=>`<div class="li"><b>${esc(x.tema)}</b><button class="btn sec sm" onclick="abrirResumo(${i})">Abrir</button></div>`).join('')}</div>`:''}
  <div class="card"><h2>${tem?'✨ IA ativada':'✨ Ativar resumo com IA (grátis)'}</h2>
- ${tem?'<button class="btn sec sm" onclick="removerChaveIA()">Remover chave deste celular</button>':`<p class="mut">Sem a chave, o resumo vem da Wikipédia. Com ela, vem focado em prova.</p>
+ ${tem?'<button class="btn sec sm" onclick="removerChaveIA()">Remover chave deste celular</button>':`<p class="mut">Para gerar resumos é preciso uma chave grátis do Google.</p>
  <p style="margin:8px 0"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">1. Criar a chave no Google AI Studio ↗</a></p>
  <label>2. Cole a chave aqui</label><input id="rChave" type="password" autocomplete="off">
  <button class="btn ok full" onclick="salvarChaveIA()">Salvar chave</button>
