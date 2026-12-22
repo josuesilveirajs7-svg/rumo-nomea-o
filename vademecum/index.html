@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vade Mecum</title>
+<meta name="theme-color" content="#5c1420">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+:root{--bg:#f6f2ea;--card:#fffdf9;--tx:#24201c;--mut:#776d63;--bd:#e5dccd;--pri:#5c1420;--tit:#6d1a28;--mk:#fde68a;--fs:16px}
+:root.escuro{--bg:#141210;--card:#1e1b18;--tx:#e9e3da;--mut:#a39a8e;--bd:#35302a;--tit:#f0b9a8;--mk:#7a5c10}
+body{font-family:system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:84px}
+header{background:var(--pri);color:#fff;padding:12px 14px;position:sticky;top:0;z-index:5}
+.linha{display:flex;align-items:center;gap:8px;max-width:680px;margin:0 auto}
+header h1{font-family:Georgia,serif;font-size:18px;flex:1;line-height:1.25}
+header button{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:9px;padding:8px 11px;font-size:14px}
+header input{display:block;width:100%;max-width:680px;margin:10px auto 0;border:0;border-radius:10px;padding:11px;font-size:16px;background:#fff;color:#222}
+main{padding:12px;max-width:680px;margin:0 auto}
+h2{font-family:Georgia,serif;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut);margin:16px 2px 7px}
+.lista{background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+.item{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--bd);padding:12px 14px;font-size:15px;color:var(--tx)}
+.item:last-child{border-bottom:0}
+.item small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.art{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:10px}
+.art h3{font-family:Georgia,serif;font-size:16px;color:var(--tit)}
+.ctx{font-size:12px;color:var(--mut);margin-top:2px}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:var(--fs);line-height:1.6;margin-top:8px}
+.acoes{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.b{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:9px;padding:8px 11px;font-size:13px}
+.b.on{background:var(--mk);border-color:var(--mk)}
+.b.full{width:100%;padding:12px;margin:8px 0;font-size:14px}
+.nota{border-left:3px solid #c8932f;padding:4px 0 4px 9px;margin-top:9px;font-size:14px;white-space:pre-wrap}
+textarea{width:100%;margin-top:9px;border:1px solid var(--bd);border-radius:9px;padding:9px;font:14px system-ui;background:var(--bg);color:var(--tx)}
+mark{background:var(--mk);color:inherit}
+.mut{color:var(--mut);font-size:13px;margin:8px 2px}
+a{color:var(--tit)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--bd);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;border:0;background:none;padding:9px 0 8px;font-size:11px;color:var(--mut)}
+nav button span{display:block;font-size:20px}
+nav button.on{color:var(--tit);font-weight:700}
+footer{text-align:center;font-size:11px;color:var(--mut);margin:20px 0 6px}
+</style>
+</head>
+<body>
+<header>
+ <div class="linha"><button id="voltar" hidden>←</button><h1 id="titulo">Vade Mecum</h1><button id="bIndice" hidden>Índice</button></div>
+ <input id="q" type="search" enterkeyhint="search" autocomplete="off">
+</header>
+<main id="app"><p class="mut">Carregando…</p></main>
+<nav id="nav"></nav>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const ler=(k,p)=>{try{const v=JSON.parse(localStorage.getItem('vm_'+k));return v??p}catch(e){return p}};
+const gravar=(k,v)=>{try{localStorage.setItem('vm_'+k,JSON.stringify(v))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* mantém o mesmo número de caracteres, para marcar o trecho certo */
+const limpo=s=>Array.from(s,c=>c.length>1?c:(c.normalize('NFD')[0].toLowerCase()[0]||c)).join('');
+let IDX=null,CACHE={},favs=ler('favs',{}),notas=ler('notas',{}),fs=ler('fs',16),escuro=ler('escuro',false);
+let tela={t:'leis'},qtd=30,ini=0,buscaTimer,seq=0;
+
+function aparencia(){document.documentElement.classList.toggle('escuro',escuro);document.documentElement.style.setProperty('--fs',fs+'px')}
+const lei=id=>IDX.leis.find(l=>l.id===id);
+async function artigos(id){
+ if(!CACHE[id]){const r=await fetch('leis/'+id+'.json');if(!r.ok)throw new Error();
+  CACHE[id]=(await r.json()).map(a=>({...a,t:a.t.normalize('NFC')}))}
+ return CACHE[id];
+}
+const rotulo=a=>a.num?'Inciso '+a.n+' (Anexo)':'Art. '+a.n+(a.c.startsWith('ADCT')?' (ADCT)':'');
+const chave=(id,a)=>id+'|'+(a.c.startsWith('ADCT')?'T':'')+a.n;
+
+function marcar(t,termos){
+ if(!termos.length)return esc(t);
+ const base=limpo(t),m=new Array(t.length).fill(false);
+ if(base.length!==t.length)return esc(t);
+ termos.forEach(x=>{for(let i=base.indexOf(x);i>=0;i=base.indexOf(x,i+x.length))m.fill(true,i,i+x.length)});
+ let out='',i=0;
+ while(i<t.length){let j=i;while(j<t.length&&m[j]===m[i])j++;out+=m[i]?'<mark>'+esc(t.slice(i,j))+'</mark>':esc(t.slice(i,j));i=j}
+ return out;
+}
+function cartao(id,a,termos=[],opc={}){
+ const k=chave(id,a);let t=a.t,curto=false;
+ if(opc.curto&&t.length>420){
+  const b=limpo(t),p=termos.map(x=>b.indexOf(x)).filter(x=>x>=0),i=p.length?Math.max(0,Math.min(...p)-140):0;
+  t=(i?'… ':'')+t.slice(i,i+380)+' …';curto=true;
+ }
+ return `<article class="art" data-k="${esc(k)}" data-lei="${id}"><h3>${rotulo(a)}${opc.lei?' · '+esc(lei(id).nome):''}</h3>${a.c?`<div class="ctx">${esc(a.c)}</div>`:''}
+ <div class="txt">${marcar(t,termos)}</div>${notas[k]?`<div class="nota">${esc(notas[k])}</div>`:''}
+ <div class="acoes">${curto||opc.abrir?'<button class="b" data-ac="ver">Abrir na lei</button>':''}
+ <button class="b ${favs[k]?'on':''}" data-ac="fav">${favs[k]?'★ Favorito':'☆ Favoritar'}</button>
+ <button class="b" data-ac="nota">✎ Anotar</button><button class="b" data-ac="copiar">⧉ Copiar</button></div></article>`;
+}
+const fonte=l=>`<p class="mut">Texto copiado do <a href="${l.url}" target="_blank" rel="noopener">planalto.gov.br</a> em ${IDX.baixado.split('-').reverse().join('/')}, sem os trechos revogados. Leis mudam: confira na fonte antes da prova ou de usar em um caso real.</p>`;
+const rodape='<footer>Desenvolvido por Josué Silveira</footer>';
+
+function telaInicial(){
+ const f=limpo($('q').value.trim()),dig=f.replace(/\D/g,'');
+ const achadas=IDX.leis.filter(l=>!f||limpo(l.nome+' '+l.num+' '+l.id).includes(f)||(dig.length>2&&/^[\d.]+$/.test(f)&&l.num.replace(/\D/g,'')===dig));
+ const botao=l=>`<button class="item" data-abrir="${l.id}">${esc(l.nome)}<small>${l.num?esc(l.num)+' · ':''}${l.q} artigos</small></button>`;
+ let h='';
+ const ult=ler('ultima',null);
+ if(!f&&ult&&lei(ult))h+='<h2>Continuar</h2><div class="lista">'+botao(lei(ult))+'</div>';
+ [...new Set(achadas.map(l=>l.g))].forEach(g=>h+=`<h2>${esc(g)}</h2><div class="lista">${achadas.filter(l=>l.g===g).map(botao).join('')}</div>`);
+ if(!achadas.length)h='<p class="mut">Nenhuma lei com esse nome. Para procurar uma palavra dentro das leis, use a aba Buscar.</p>';
+ $('app').innerHTML=h+rodape;
+}
+function filtrar(arts,q){
+ const num=q.match(/^(?:art(?:igo)?\.?\s*)?(\d+(?:\.\d{3})*)\s*[º°]?\s*(?:-?\s*([a-z]))?$/i);
+ if(num){
+  const n=num[1].replace(/\./g,'')+(num[2]?'-'+num[2].toUpperCase():'');
+  const r=arts.filter(a=>a.num?a.num===n:(a.n===n||(!num[2]&&a.n.startsWith(n+'-'))));
+  r.sort((x,y)=>(x.n!==n&&!x.num)-(y.n!==n&&!y.num));
+  return{r,termos:[],num:n};
+ }
+ if(/^[ivxl]+$/i.test(q)){const r=arts.filter(a=>a.num&&a.n===q.toUpperCase());if(r.length)return{r,termos:[]}}
+ const frase=limpo(q);
+ let r=arts.filter(a=>limpo(a.t).includes(frase)),termos=[frase];
+ const p=frase.split(/\s+/).filter(x=>x.length>2);
+ if(!r.length&&p.length>1){termos=p;r=arts.filter(a=>{const b=limpo(a.t);return p.every(x=>b.includes(x))})}
+ return{r,termos};
+}
+async function telaLei(){
+ const id=tela.id,l=lei(id),meu=++seq;
+ let arts;
+ try{arts=await artigos(id)}catch(e){$('app').innerHTML='<p class="mut">Não consegui abrir esta lei. Conecte à internet e tente de novo.</p>';return}
+ if(meu!==seq)return;
+ const q=$('q').value.trim();let h='';
+ if(q){
+  const{r,termos,num}=filtrar(arts,q);
+  h=r.length?`<p class="mut">${r.length} resultado${r.length>1?'s':''}</p>`+r.slice(0,qtd).map(a=>cartao(id,a,termos,{curto:!num&&termos.length>0,abrir:true})).join('')
+   :`<p class="mut">${num?'Não há texto em vigor para o art. '+esc(num)+' nesta lei (revogado, vetado ou inexistente).':'Nada encontrado nesta lei.'}</p>`;
+  if(r.length>qtd)h+=`<button class="b full" data-mais>Mostrar mais (${r.length-qtd})</button>`;
+ }else{
+  if(ini>0)h+='<button class="b full" data-antes>↑ Artigos anteriores</button>';
+  h+=arts.slice(ini,ini+qtd).map(a=>cartao(id,a)).join('');
+  if(ini+qtd<arts.length)h+='<button class="b full" data-mais>Carregar mais artigos</button>';
+  h+=fonte(l);
+ }
+ $('app').innerHTML=h+rodape;
+}
+async function telaIndice(){
+ const id=tela.id,arts=await artigos(id);let ant=null,h='<h2>Índice</h2><div class="lista">';
+ arts.forEach((a,i)=>{if(a.c!==ant){ant=a.c;h+=`<button class="item" data-ir="${i}">${esc(a.c||'Início')}<small>a partir do ${esc(rotulo(a))}</small></button>`}});
+ $('app').innerHTML=h+'</div>';
+}
+async function telaBuscar(){
+ const q=$('q').value.trim(),meu=++seq,onde=ler('onde','principais');
+ const cab=`<div class="acoes" style="margin-bottom:8px"><button class="b ${onde==='principais'?'on':''}" data-onde="principais">Constituição e códigos</button><button class="b ${onde==='todas'?'on':''}" data-onde="todas">Todas as leis</button></div>`;
+ if(q.length<3){$('app').innerHTML=cab+'<p class="mut">Digite uma palavra ou expressão (mínimo de 3 letras) e toque em Enter.</p>'+rodape;return}
+ const lista=IDX.leis.filter(l=>onde==='todas'||l.g==='Constituição'||l.g==='Códigos');
+ $('app').innerHTML=cab+'<p class="mut">Procurando…</p>';
+ const achados=[],frase=limpo(q);let falhas=0;
+ for(const l of lista){
+  try{const r=(await artigos(l.id)).filter(a=>limpo(a.t).includes(frase));if(r.length)achados.push([l,r])}catch(e){falhas++}
+  if(meu!==seq)return;
+ }
+ const total=achados.reduce((s,x)=>s+x[1].length,0);
+ $('app').innerHTML=cab+`<p class="mut">${total} artigo${total===1?'':'s'} em ${achados.length} lei${achados.length===1?'':'s'}${falhas?` · ${falhas} não abriram (sem internet)`:''}</p>`
+  +'<div class="lista">'+achados.map(([l,r])=>`<button class="item" data-abrir="${l.id}" data-q="${esc(q)}">${esc(l.nome)}<small>${r.length} artigo${r.length>1?'s':''}</small></button>`).join('')+'</div>'+rodape;
+}
+async function telaFavoritos(){
+ const meu=++seq,ks=Object.keys({...favs,...notas});let h='';
+ for(const l of IDX.leis){
+  const meus=ks.filter(k=>k.split('|')[0]===l.id);if(!meus.length)continue;
+  try{(await artigos(l.id)).forEach(a=>{if(meus.includes(chave(l.id,a)))h+=cartao(l.id,a,[],{lei:true,abrir:true})})}catch(e){}
+  if(meu!==seq)return;
+ }
+ $('app').innerHTML=(h||'<p class="mut">Nada salvo ainda. Toque em ☆ Favoritar ou ✎ Anotar em qualquer artigo.</p>')+rodape;
+}
+function telaAjustes(){
+ $('app').innerHTML=`<h2>Leitura</h2><div class="acoes"><button class="b" data-fs="-1">A−</button><button class="b" data-fs="1">A+</button><button class="b ${escuro?'on':''}" data-escuro>Modo escuro</button></div>
+ <div class="art" style="margin-top:10px"><div class="txt" style="margin:0">Art. 1º Exemplo do tamanho do texto.</div></div>
+ <h2>Sem internet</h2><button class="b full" data-baixar>Baixar todas as leis neste celular (cerca de 13 MB)</button><p class="mut" id="prog"></p>
+ <h2>Minhas marcações</h2><p class="mut">Favoritos e anotações ficam só neste aparelho. Limpar os dados do navegador apaga tudo.</p>
+ <h2>Sobre</h2><p class="mut">${IDX.leis.length} normas copiadas do planalto.gov.br em ${IDX.baixado.split('-').reverse().join('/')}. As atualizações não são automáticas. Súmulas não estão incluídas.</p>`+rodape;
+}
+async function baixarTudo(){
+ const p=()=>$('prog')||{};let n=0,falhas=0;
+ let guarda=null;try{guarda=await caches.open('vm-v1')}catch(e){}
+ for(const l of IDX.leis){const u='leis/'+l.id+'.json';try{if(!guarda)throw 0;if(!await guarda.match(u))await guarda.add(u)}catch(e){falhas++}p().textContent=`Baixando… ${++n} de ${IDX.leis.length}`}
+ p().textContent=falhas?`${falhas} leis não baixaram. Tente de novo com internet.`:'Pronto: todas as leis estão neste celular.';
+}
+
+const ABAS=[['leis','📚','Leis'],['buscar','🔍','Buscar'],['favoritos','★','Favoritos'],['ajustes','⚙️','Ajustes']];
+function mostrar(){
+ seq++;
+ const t=tela.t,dentro=t==='lei'||t==='indice',q=$('q');
+ $('voltar').hidden=!dentro;$('bIndice').hidden=t!=='lei';
+ $('titulo').textContent=dentro?lei(tela.id).nome:'Vade Mecum';
+ q.hidden=!(t==='leis'||t==='lei'||t==='buscar');
+ q.placeholder=t==='lei'?'Nº do artigo ou palavra':t==='buscar'?'Palavra em várias leis':'Qual lei? Ex.: civil, 8.112';
+ $('nav').innerHTML=ABAS.map(([k,i,n])=>`<button class="${t===k||(dentro&&k==='leis')?'on':''}" data-aba="${k}"><span>${i}</span>${n}</button>`).join('');
+ ({leis:telaInicial,lei:telaLei,indice:telaIndice,buscar:telaBuscar,favoritos:telaFavoritos,ajustes:telaAjustes})[t]();
+}
+function ir(nova,q=''){tela=nova;qtd=30;$('q').value=q;history.pushState({tela,q,ini},'');mostrar();scrollTo(0,0)}
+function abrirLei(id,q){ini=0;gravar('ultima',id);ir({t:'lei',id},q)}
+
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.id==='voltar')return history.back();
+ if(b.id==='bIndice')return ir({t:'indice',id:tela.id});
+ if(d.aba)return ir({t:d.aba});
+ if(d.abrir)return abrirLei(d.abrir,d.q||'');
+ if(d.ir!==undefined){ini=+d.ir;return ir({t:'lei',id:tela.id})}
+ if(d.mais!==undefined){qtd+=30;return telaLei()}
+ if(d.antes!==undefined){const n=Math.min(30,ini);ini-=n;qtd+=n;return telaLei()}
+ if(d.onde){gravar('onde',d.onde);return telaBuscar()}
+ if(d.fs){fs=Math.min(24,Math.max(13,fs+ +d.fs));gravar('fs',fs);return aparencia()}
+ if(d.escuro!==undefined){escuro=!escuro;gravar('escuro',escuro);aparencia();return telaAjustes()}
+ if(d.baixar!==undefined)return baixarTudo();
+ const card=b.closest('[data-k]');if(!card||!d.ac)return;
+ const k=card.dataset.k,id=card.dataset.lei,arts=await artigos(id),i=arts.findIndex(a=>chave(id,a)===k),a=arts[i];
+ if(d.ac==='ver'){gravar('ultima',id);ini=i;return ir({t:'lei',id})}
+ if(d.ac==='fav'){if(favs[k])delete favs[k];else favs[k]=1;gravar('favs',favs);b.classList.toggle('on',!!favs[k]);b.textContent=favs[k]?'★ Favorito':'☆ Favoritar'}
+ if(d.ac==='copiar'){navigator.clipboard.writeText(a.t+'\n('+lei(id).nome+')').then(()=>b.textContent='✓ Copiado',()=>b.textContent='Não copiou')}
+ if(d.ac==='nota'){
+  if(card.querySelector('textarea'))return;
+  const ta=document.createElement('textarea');ta.rows=3;ta.value=notas[k]||'';ta.placeholder='Sua anotação (salva sozinha)';
+  card.querySelector('.nota')?.remove();card.insertBefore(ta,card.querySelector('.acoes'));ta.focus();
+  ta.oninput=()=>{if(ta.value.trim())notas[k]=ta.value;else delete notas[k];gravar('notas',notas)};
+ }
+});
+$('q').addEventListener('input',()=>{clearTimeout(buscaTimer);qtd=30;if(tela.t==='buscar')return;buscaTimer=setTimeout(()=>tela.t==='leis'?telaInicial():telaLei(),200)});
+$('q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.target.blur();if(tela.t==='buscar')telaBuscar()});
+addEventListener('popstate',e=>{const s=e.state||{tela:{t:'leis'},q:'',ini:0};tela=s.tela;ini=s.ini||0;qtd=30;$('q').value=s.q||'';mostrar();scrollTo(0,0)});
+
+aparencia();
+fetch('indice.json').then(r=>r.json()).then(j=>{IDX=j;history.replaceState({tela,q:'',ini:0},'');mostrar()})
+ .catch(()=>{$('app').innerHTML='<p class="mut">Abra uma vez com internet para carregar o Vade Mecum.</p>'});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
