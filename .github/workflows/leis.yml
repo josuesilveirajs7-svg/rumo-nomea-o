@@ -1,0 +1,20 @@
+name: Atualizar leis
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 9 * * 1'   # segunda, 06h17 em Fortaleza
+  push:
+    paths: ['atualizar_leis.py', '.github/workflows/leis.yml']
+permissions:
+  contents: write
+jobs:
+  leis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 atualizar_leis.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add leis
+          git diff --cached --quiet || (git commit -m "Atualiza leis do Planalto" && git push)
