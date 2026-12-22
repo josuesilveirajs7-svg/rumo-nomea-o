@@ -27,6 +27,9 @@ h2{font-family:Georgia,serif;font-size:13px;text-transform:uppercase;letter-spac
 .item small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
 .art{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:10px}
 .art h3{font-family:Georgia,serif;font-size:16px;color:var(--tit)}
+.rub{font-weight:700;font-size:14px;margin-top:3px}
+.item b{font-family:Georgia,serif;color:var(--tit);margin-right:6px}
+.item.linha-art{font-size:14px;line-height:1.4}
 .ctx{font-size:12px;color:var(--mut);margin-top:2px}
 .txt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:var(--fs);line-height:1.6;margin-top:8px}
 .acoes{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
@@ -47,7 +50,7 @@ footer{text-align:center;font-size:11px;color:var(--mut);margin:20px 0 6px}
 </head>
 <body>
 <header>
- <div class="linha"><button id="voltar" hidden>←</button><h1 id="titulo">Vade Mecum</h1><button id="bIndice" hidden>Índice</button></div>
+ <div class="linha"><button id="voltar" hidden>←</button><h1 id="titulo">Vade Mecum</h1><button id="bIndice" hidden>☰ Artigos</button></div>
  <input id="q" type="search" enterkeyhint="search" autocomplete="off">
 </header>
 <main id="app"><p class="mut">Carregando…</p></main>
@@ -88,7 +91,7 @@ function cartao(id,a,termos=[],opc={}){
   const b=limpo(t),p=termos.map(x=>b.indexOf(x)).filter(x=>x>=0),i=p.length?Math.max(0,Math.min(...p)-140):0;
   t=(i?'… ':'')+t.slice(i,i+380)+' …';curto=true;
  }
- return `<article class="art" data-k="${esc(k)}" data-lei="${id}"><h3>${rotulo(a)}${opc.lei?' · '+esc(lei(id).nome):''}</h3>${a.c?`<div class="ctx">${esc(a.c)}</div>`:''}
+ return `<article class="art" data-k="${esc(k)}" data-lei="${id}"><h3>${rotulo(a)}${opc.lei?' · '+esc(lei(id).nome):''}</h3>${a.r?`<div class="rub">${esc(a.r)}</div>`:''}${a.c?`<div class="ctx">${esc(a.c)}</div>`:''}
  <div class="txt">${marcar(t,termos)}</div>${notas[k]?`<div class="nota">${esc(notas[k])}</div>`:''}
  <div class="acoes">${curto||opc.abrir?'<button class="b" data-ac="ver">Abrir na lei</button>':''}
  <button class="b ${favs[k]?'on':''}" data-ac="fav">${favs[k]?'★ Favorito':'☆ Favoritar'}</button>
@@ -142,10 +145,28 @@ async function telaLei(){
  }
  $('app').innerHTML=h+rodape;
 }
+/* uma linha por artigo: número + nome do artigo (quando a lei traz) ou o começo do texto */
+function resumo(a){
+ if(a.r)return a.r;
+ const t=a.t.replace(/^Art\s*\.?\s*[\d.]+\s*(?:[º°]|o(?![a-zà-ú]))?(?:-[A-Z](?![a-zà-ú]))?\s*[.\-–]?\s*/,'').replace(/^[IVXL]+\s*-+\s*/,'').replace(/\s+/g,' ');
+ return t.length>75?t.slice(0,75).replace(/\s\S*$/,'')+'…':t;
+}
 async function telaIndice(){
- const id=tela.id,arts=await artigos(id);let ant=null,h='<h2>Índice</h2><div class="lista">';
- arts.forEach((a,i)=>{if(a.c!==ant){ant=a.c;h+=`<button class="item" data-ir="${i}">${esc(a.c||'Início')}<small>a partir do ${esc(rotulo(a))}</small></button>`}});
- $('app').innerHTML=h+'</div>';
+ const id=tela.id,meu=++seq;
+ let arts;
+ try{arts=await artigos(id)}catch(e){$('app').innerHTML='<p class="mut">Não consegui abrir esta lei. Conecte à internet e tente de novo.</p>';return}
+ if(meu!==seq)return;
+ const q=$('q').value.trim();let lista=arts;
+ if(q){
+  const r=filtrar(arts,q),frase=limpo(q),nome=r.num?[]:arts.filter(a=>limpo((a.r||'')+' '+a.c).includes(frase));
+  lista=[...new Set([...nome,...r.r])];
+ }
+ let ant=null,h=q?`<p class="mut">${lista.length} artigo${lista.length===1?'':'s'}</p>`:'';
+ lista.forEach(a=>{
+  if(a.c!==ant){if(ant!==null)h+='</div>';ant=a.c;h+=`<h2>${esc(a.c||'Artigos')}</h2><div class="lista">`}
+  h+=`<button class="item linha-art" data-ir="${arts.indexOf(a)}"><b>${esc(rotulo(a))}</b> ${esc(resumo(a))}</button>`;
+ });
+ $('app').innerHTML=(lista.length?h+'</div>':'<p class="mut">Nenhum artigo encontrado nesta lei.</p>')+rodape;
 }
 async function telaBuscar(){
  const q=$('q').value.trim(),meu=++seq,onde=ler('onde','principais');
@@ -180,7 +201,7 @@ function telaAjustes(){
 }
 async function baixarTudo(){
  const p=()=>$('prog')||{};let n=0,falhas=0;
- let guarda=null;try{guarda=await caches.open('vm-v1')}catch(e){}
+ let guarda=null;try{guarda=await caches.open('vm-v2')}catch(e){}
  for(const l of IDX.leis){const u='leis/'+l.id+'.json';try{if(!guarda)throw 0;if(!await guarda.match(u))await guarda.add(u)}catch(e){falhas++}p().textContent=`Baixando… ${++n} de ${IDX.leis.length}`}
  p().textContent=falhas?`${falhas} leis não baixaram. Tente de novo com internet.`:'Pronto: todas as leis estão neste celular.';
 }
@@ -191,8 +212,8 @@ function mostrar(){
  const t=tela.t,dentro=t==='lei'||t==='indice',q=$('q');
  $('voltar').hidden=!dentro;$('bIndice').hidden=t!=='lei';
  $('titulo').textContent=dentro?lei(tela.id).nome:'Vade Mecum';
- q.hidden=!(t==='leis'||t==='lei'||t==='buscar');
- q.placeholder=t==='lei'?'Nº do artigo ou palavra':t==='buscar'?'Palavra em várias leis':'Qual lei? Ex.: civil, 8.112';
+ q.hidden=!(t==='leis'||t==='lei'||t==='indice'||t==='buscar');
+ q.placeholder=t==='lei'||t==='indice'?'Nº do artigo ou palavra':t==='buscar'?'Palavra em várias leis':'Qual lei? Ex.: civil, 8.112';
  $('nav').innerHTML=ABAS.map(([k,i,n])=>`<button class="${t===k||(dentro&&k==='leis')?'on':''}" data-aba="${k}"><span>${i}</span>${n}</button>`).join('');
  ({leis:telaInicial,lei:telaLei,indice:telaIndice,buscar:telaBuscar,favoritos:telaFavoritos,ajustes:telaAjustes})[t]();
 }
@@ -224,7 +245,7 @@ document.addEventListener('click',async e=>{
   ta.oninput=()=>{if(ta.value.trim())notas[k]=ta.value;else delete notas[k];gravar('notas',notas)};
  }
 });
-$('q').addEventListener('input',()=>{clearTimeout(buscaTimer);qtd=30;if(tela.t==='buscar')return;buscaTimer=setTimeout(()=>tela.t==='leis'?telaInicial():telaLei(),200)});
+$('q').addEventListener('input',()=>{clearTimeout(buscaTimer);qtd=30;if(tela.t==='buscar')return;buscaTimer=setTimeout(()=>tela.t==='leis'?telaInicial():tela.t==='indice'?telaIndice():telaLei(),200)});
 $('q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.target.blur();if(tela.t==='buscar')telaBuscar()});
 addEventListener('popstate',e=>{const s=e.state||{tela:{t:'leis'},q:'',ini:0};tela=s.tela;ini=s.ini||0;qtd=30;$('q').value=s.q||'';mostrar();scrollTo(0,0)});
 
