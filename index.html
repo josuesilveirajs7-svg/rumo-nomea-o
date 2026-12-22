@@ -239,12 +239,12 @@ function cabecalho(){
  const p=P();
  document.getElementById('hSub').innerHTML=p?`<span class="dot ${syncStatus==='ok'?'on':syncStatus==='erro'?'err':''}"></span>${esc(p.nome)} · ${esc(TRILHAS[p.trilha]?.nome||'Personalizada')}`:'';
 }
-const ABAS=[['hoje','📅','Hoje'],['materias','📚','Matérias'],['rotina','⏰','Rotina'],['questoes','✅','Questões'],['semana','📈','Semana'],['editais','📰','Editais']];
+const ABAS=[['hoje','📅','Hoje'],['resumo','🔎','Resumo'],['materias','📚','Matérias'],['rotina','⏰','Rotina'],['questoes','✅','Questões'],['semana','📈','Semana'],['editais','📰','Editais']];
 function render(){
  if(!EU){telaPerfil();return}
  document.getElementById('nav').innerHTML=ABAS.map(([k,i,n])=>`<button class="${ABA===k?'on':''}" onclick="ABA='${k}';render();scrollTo(0,0)"><span>${i}</span>${n}</button>`).join('');
  cabecalho();
- ({hoje:telaHoje,materias:telaMaterias,rotina:telaRotina,questoes:telaQuestoes,semana:telaSemana,editais:telaEditais})[ABA]();
+ ({hoje:telaHoje,resumo:telaResumo,materias:telaMaterias,rotina:telaRotina,questoes:telaQuestoes,semana:telaSemana,editais:telaEditais})[ABA]();
 }
 function telaPerfil(){
  document.getElementById('nav').innerHTML='';
@@ -435,6 +435,85 @@ function telaQuestoes(){
   ${porMat.length?porMat.map(x=>`<div style="margin-bottom:8px"><div class="row sp"><span>${esc(x.m.nome)}</span><span class="mut">${x.a}/${x.q} · <b>${x.pct}%</b></span></div><div class="bar"><i style="width:${x.pct}%;background:${x.pct<60?'var(--bad)':x.pct<80?'var(--warn)':'var(--ac)'}"></i></div></div>`).join(''):'<p class="mut">Nenhuma questão registrada.</p>'}</div>
  <div class="card"><h2>Todos os assuntos</h2><p class="mut" style="margin-bottom:6px">Do pior para o melhor. Com menos de 5 questões, o resultado ainda é incerto.</p>
   ${assuntos.length?assuntos.sort((a,b)=>a.pct-b.pct).map(x=>{const m=mat(p,x.mid);return`<div class="li"><div><b>${esc(x.as)}</b><div class="mut">${esc(m?m.nome:'')} · ${x.a} certas, ${x.e} erradas${x.q<5?' · poucas questões':''}</div></div><span class="chip ${corPct(x.pct)}">${x.pct}%</span></div>`}).join(''):'<p class="mut">—</p>'}</div>`;
+}
+
+/* ===================== RESUMO ===================== */
+// a chave da IA fica só neste celular: nunca entra em S (que é sincronizado)
+const MODELOS=['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite'];
+let rTema='',rAtual=null,rOcupado=false,rErro='';
+function lerResumos(){try{return JSON.parse(localStorage.getItem('rumo_resumos'))||[]}catch(e){return[]}}
+function gravarResumos(l){try{localStorage.setItem('rumo_resumos',JSON.stringify(l.slice(0,30)))}catch(e){}}
+function formatar(t){
+ let h='',lista=false;
+ for(let l of String(t).split('\n')){
+  l=esc(l.trim()).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+  const item=l.match(/^(?:[-*•]|\d+\.)\s+(.*)/),tit=l.match(/^#{1,4}\s+(.*)/);
+  if(item){if(!lista){h+='<ul style="padding-left:18px;margin:4px 0">';lista=true}h+=`<li style="margin-bottom:4px">${item[1]}</li>`;continue}
+  if(lista){h+='</ul>';lista=false}
+  if(tit)h+=`<h2 style="margin:14px 0 6px">${tit[1]}</h2>`;else if(l)h+=`<p style="margin-bottom:8px">${l}</p>`;
+ }
+ return h+(lista?'</ul>':'');
+}
+async function resumoIA(tema,chaveIA){
+ const pedido=`Você é professor de cursinho para concursos públicos de nível médio no Brasil. Escreva em português um resumo direto, para ler no celular, sobre o assunto: "${tema}". Use exatamente estes títulos com ##: O que é; Pontos principais; Exemplo; Como cai na prova; Pegadinhas; Para memorizar. Use listas com "-". No máximo 400 palavras. Não invente leis, artigos, datas nem números: se não tiver certeza, avise. Não coloque links.`;
+ let ultimo=0;
+ for(const m of MODELOS){
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':chaveIA},body:JSON.stringify({contents:[{parts:[{text:pedido}]}]})});
+  if(r.ok){
+   const d=await r.json();
+   const txt=(d.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('').trim();
+   if(txt)return txt;
+   ultimo=0;continue;
+  }
+  ultimo=r.status;
+  if([400,401,403].includes(r.status))break;
+ }
+ throw new Error([400,401,403].includes(ultimo)?'A chave da IA foi recusada. Confira se copiou a chave inteira.':ultimo===429?'O limite grátis da IA acabou por agora. Tente mais tarde.':'A IA não respondeu. Tente de novo.');
+}
+async function resumoWiki(tema){
+ const r=await fetch('https://pt.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&prop=extracts&exintro=1&explaintext=1&gsrsearch='+encodeURIComponent(tema));
+ if(!r.ok)throw new Error('A Wikipédia não respondeu. Tente de novo.');
+ const d=await r.json(),pg=Object.values(d.query?.pages||{})[0];
+ if(!pg||!pg.extract)throw new Error('Não achei esse assunto na Wikipédia. Tente escrever de outro jeito.');
+ return{texto:pg.extract.trim(),fonte:'Wikipédia: '+pg.title,link:'https://pt.wikipedia.org/?curid='+pg.pageid};
+}
+async function buscarResumo(){
+ const tema=rTema.trim();
+ if(rOcupado)return;
+ if(!tema)return toast('Digite um assunto');
+ rOcupado=true;rErro='';rAtual=null;verResumo();
+ try{
+  const k=localStorage.getItem('rumo_gemini');
+  const res=k?{texto:await resumoIA(tema,k),fonte:'IA (Gemini)',link:''}:await resumoWiki(tema);
+  rAtual={tema,data:hojeISO(),...res};
+  gravarResumos([rAtual,...lerResumos().filter(x=>x.tema.toLowerCase()!==tema.toLowerCase())]);
+ }catch(e){rErro=!navigator.onLine?'Sem internet. Os resumos salvos continuam abaixo.':e instanceof TypeError?'Falha de conexão. Tente de novo.':e.message}
+ rOcupado=false;verResumo();
+}
+function verResumo(){if(ABA==='resumo'&&EU)telaResumo()}
+function abrirResumo(i){rAtual=lerResumos()[i];rTema=rAtual.tema;rErro='';telaResumo();scrollTo(0,0)}
+function apagarResumo(){gravarResumos(lerResumos().filter(x=>x.tema!==rAtual.tema));rAtual=null;rTema='';telaResumo()}
+function salvarChaveIA(){const v=document.getElementById('rChave').value.trim();if(!v)return toast('Cole a chave');localStorage.setItem('rumo_gemini',v);toast('Chave salva ✓');telaResumo()}
+function removerChaveIA(){localStorage.removeItem('rumo_gemini');telaResumo()}
+function telaResumo(){
+ const tem=!!localStorage.getItem('rumo_gemini'),lista=lerResumos(),a=rAtual;
+ document.getElementById('app').innerHTML=`
+ <div class="card"><h2>Resumo de um assunto</h2>
+ <input id="rTema" placeholder="Ex.: crase, atos administrativos" value="${esc(rTema)}" oninput="rTema=this.value" onkeydown="if(event.key==='Enter'){this.blur();buscarResumo()}">
+ <button class="btn full" onclick="buscarResumo()" ${rOcupado?'disabled':''}>${rOcupado?'Gerando resumo…':'Gerar resumo'}</button></div>
+ ${rErro?`<div class="alert">${esc(rErro)}</div>`:''}
+ ${a?`<div class="card"><div class="big" style="font-size:19px">${esc(a.tema)}</div><p class="mut" style="margin-bottom:8px">${esc(a.fonte)} · confira no seu material antes de decorar</p>
+ ${formatar(a.texto)}
+ ${a.link?`<p><a href="${esc(a.link)}" target="_blank" rel="noopener">Ler na Wikipédia ↗</a></p>`:''}
+ <p style="margin-top:8px"><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(a.tema+' aula concurso')}" target="_blank" rel="noopener">▶ Procurar aulas no YouTube</a></p>
+ <button class="btn bad sm" style="margin-top:10px" onclick="apagarResumo()">Apagar este resumo</button></div>`:''}
+ ${lista.length?`<div class="card"><h2>Salvos neste celular</h2>${lista.map((x,i)=>`<div class="li"><b>${esc(x.tema)}</b><button class="btn sec sm" onclick="abrirResumo(${i})">Abrir</button></div>`).join('')}</div>`:''}
+ <div class="card"><h2>${tem?'✨ IA ativada':'✨ Ativar resumo com IA (grátis)'}</h2>
+ ${tem?'<button class="btn sec sm" onclick="removerChaveIA()">Remover chave deste celular</button>':`<p class="mut">Sem a chave, o resumo vem da Wikipédia. Com ela, vem focado em prova.</p>
+ <p style="margin:8px 0"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">1. Criar a chave no Google AI Studio ↗</a></p>
+ <label>2. Cole a chave aqui</label><input id="rChave" type="password" autocomplete="off">
+ <button class="btn ok full" onclick="salvarChaveIA()">Salvar chave</button>
+ <p class="mut" style="margin-top:8px">A chave fica só neste celular. No plano grátis o Google pode usar o que for digitado, então escreva só o assunto.</p>`}</div>`;
 }
 
 /* ===================== SEMANA / CASAL ===================== */
