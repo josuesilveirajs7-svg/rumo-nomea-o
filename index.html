@@ -35,7 +35,7 @@ main{padding:14px;max-width:640px;margin:0 auto}
 .chip{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;background:#e8eef4;color:var(--pri);margin:2px 4px 2px 0}
 .chip.g{background:#dcf5ec;color:#0b7a5c}.chip.y{background:#fef3c7;color:#92400e}.chip.r{background:#fde8e8;color:#b91c1c}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--bd);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav button{flex:1;border:0;background:none;padding:9px 0 8px;font-size:10px;color:var(--mut)}
+nav button{flex:1;min-width:0;border:0;background:none;padding:9px 0 8px;font-size:9px;letter-spacing:-.3px;color:var(--mut)}
 nav button span{display:block;font-size:20px;margin-bottom:2px}
 nav button.on{color:var(--pri);font-weight:700}
 input,select,textarea{width:100%;padding:9px;border:1px solid var(--bd);border-radius:9px;font-size:15px;background:#fff;color:var(--tx)}
@@ -61,6 +61,8 @@ footer{text-align:center;font-size:11px;color:#94a3b8;margin:18px 0 8px}
 .dot.on{background:var(--ac)}.dot.err{background:var(--bad)}
 .toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#17212b;color:#fff;padding:9px 14px;border-radius:10px;font-size:13px;opacity:0;transition:.3s;z-index:30;pointer-events:none}
 .toast.on{opacity:1}
+.art{white-space:pre-wrap;font-size:14px;line-height:1.55;overflow-wrap:anywhere;margin-top:6px}
+mark{background:#fde68a;color:inherit}
 </style>
 </head>
 <body>
@@ -239,12 +241,12 @@ function cabecalho(){
  const p=P();
  document.getElementById('hSub').innerHTML=p?`<span class="dot ${syncStatus==='ok'?'on':syncStatus==='erro'?'err':''}"></span>${esc(p.nome)} · ${esc(TRILHAS[p.trilha]?.nome||'Personalizada')}`:'';
 }
-const ABAS=[['hoje','📅','Hoje'],['resumo','🔎','Resumo'],['mapas','🧠','Mapas'],['materias','📚','Matérias'],['rotina','⏰','Rotina'],['questoes','✅','Questões'],['semana','📈','Semana'],['editais','📰','Editais']];
+const ABAS=[['hoje','📅','Hoje'],['resumo','🔎','Resumo'],['leis','⚖️','Leis'],['mapas','🧠','Mapas'],['materias','📚','Matérias'],['rotina','⏰','Rotina'],['questoes','✅','Questões'],['semana','📈','Semana'],['editais','📰','Editais']];
 function render(){
  if(!EU){telaPerfil();return}
  document.getElementById('nav').innerHTML=ABAS.map(([k,i,n])=>`<button class="${ABA===k?'on':''}" onclick="ABA='${k}';render();scrollTo(0,0)"><span>${i}</span>${n}</button>`).join('');
  cabecalho();
- ({hoje:telaHoje,resumo:telaResumo,mapas:telaMapas,materias:telaMaterias,rotina:telaRotina,questoes:telaQuestoes,semana:telaSemana,editais:telaEditais})[ABA]();
+ ({hoje:telaHoje,resumo:telaResumo,leis:telaLeis,mapas:telaMapas,materias:telaMaterias,rotina:telaRotina,questoes:telaQuestoes,semana:telaSemana,editais:telaEditais})[ABA]();
 }
 function telaPerfil(){
  document.getElementById('nav').innerHTML='';
@@ -570,6 +572,91 @@ function telaMapas(){
  ${materias.filter(n=>!nome||n===nome).map(n=>`<p class="mut" style="margin:14px 0 6px 4px;font-weight:700">${esc(n)}</p>${mapas.filter(m=>m.materia===n).map(m=>`<div class="card"><div class="row sp"><b>${esc(m.tema)}</b><button class="btn sec sm" onclick="mapaAberto=mapaAberto==='${esc(m.id)}'?'':'${esc(m.id)}';telaMapas()">${mapaAberto===m.id?'Fechar':'Abrir'}</button></div>
  ${mapaAberto===m.id?`<div style="margin-top:12px">${desenharMapa(m)}</div><label>Matéria</label><select onchange="moverMapa('${esc(m.id)}',this.value)">${opcoesMateria(m.materia)}</select><button class="btn bad sm" style="margin-top:10px" onclick="apagarMapa('${esc(m.id)}')">Apagar mapa</button>`:''}</div>`).join('')}`).join('')}`;
  document.querySelectorAll('.tabs [data-i]').forEach(b=>b.onclick=()=>{filtroMapa=materias[b.dataset.i];telaMapas()});
+}
+
+/* ===================== LEIS (VADE MECUM) ===================== */
+let LEIS=null,leiErro='',leiCarregando=false,leiId=localStorage.getItem('rumo_lei')||'cf88',leiBusca='',leiMax=15;
+async function carregarLeis(){
+ if(LEIS||leiCarregando)return;
+ leiCarregando=true;leiErro='';
+ try{const r=await fetch('leis.json');if(!r.ok)throw 0;LEIS=await r.json()}
+ catch(e){leiErro='Não consegui carregar as leis. Abra uma vez com internet e tente de novo.'}
+ leiCarregando=false;
+ if(ABA==='leis')telaLeis();
+}
+/* mesma quantidade de caracteres do original, para marcar o trecho certo */
+function semAcento(s){return Array.from(s.normalize('NFC'),c=>c.length>1?c:(c.normalize('NFD')[0].toLowerCase()[0]||c)).join('')}
+function marcar(t,termos){
+ t=t.normalize('NFC');
+ if(!termos.length)return esc(t);
+ const base=semAcento(t),m=new Array(base.length).fill(false);
+ termos.forEach(x=>{for(let i=base.indexOf(x);i>=0;i=base.indexOf(x,i+x.length))m.fill(true,i,i+x.length)});
+ let out='',i=0;
+ while(i<t.length){let j=i;while(j<t.length&&m[j]===m[i])j++;out+=m[i]?`<mark>${esc(t.slice(i,j))}</mark>`:esc(t.slice(i,j));i=j}
+ return out;
+}
+function rotuloArt(a){return a.num?'Inciso '+a.n+' (Anexo)':'Art. '+a.n+(a.c.startsWith('ADCT')?' (ADCT)':'')}
+function cardArt(a,i,termos,curto){
+ let t=a.t.normalize('NFC');
+ if(curto&&t.length>420){
+  const b=semAcento(t),p=termos.map(x=>b.indexOf(x)).filter(x=>x>=0),ini=p.length?Math.max(0,Math.min(...p)-140):0;
+  t=(ini?'… ':'')+t.slice(ini,ini+380)+' …';
+ }else curto=false;
+ return `<div class="card"><h2>${rotuloArt(a)}</h2>${a.c?`<div class="mut">${esc(a.c)}</div>`:''}
+ <div class="art">${marcar(t,termos)}</div>
+ ${curto?`<button class="btn sec full" onclick="abrirArtigo(${i})">Ver artigo completo</button>`:`<button class="btn sec sm" style="margin-top:10px" onclick="copiarArtigo(${i})">📋 Copiar</button>`}</div>`;
+}
+function leiAtual(){return LEIS.leis.find(l=>l.id===leiId)||LEIS.leis[0]}
+function abrirArtigo(i){
+ const a=leiAtual().artigos[i],q=semAcento(leiBusca.trim()).split(/\s+/).filter(x=>x.length>1);
+ abrirModal(`<h3>${rotuloArt(a)}</h3><div class="mut">${esc(leiAtual().nome)}${a.c?' · '+esc(a.c):''}</div><div class="art">${marcar(a.t,q)}</div>
+ <button class="btn full" onclick="copiarArtigo(${i})">📋 Copiar</button><button class="btn sec full" onclick="fecharModal()">Fechar</button>`);
+}
+function copiarArtigo(i){
+ const L=leiAtual(),a=L.artigos[i];
+ navigator.clipboard.writeText(a.t+'\n('+L.nome+')').then(()=>toast('Artigo copiado'),()=>toast('Não consegui copiar'));
+}
+function resultadosLeis(){
+ const L=leiAtual(),arts=L.artigos.map((a,i)=>[a,i]),q=leiBusca.trim();
+ let lista,termos=[],curto=false,aviso='';
+ const num=q.match(/^(?:art(?:igo)?\.?\s*)?(\d+(?:\.\d{3})*)\s*[º°]?\s*(?:-?\s*([a-z]))?$/i);
+ if(!q){lista=arts}
+ else if(num){
+  const n=num[1].replace(/\./g,'')+(num[2]?'-'+num[2].toUpperCase():'');
+  lista=arts.filter(([a])=>a.num?a.num===n:(a.n===n||(!num[2]&&a.n.startsWith(n+'-'))));
+  lista.sort((x,y)=>(x[0].n!==n&&!x[0].num)-(y[0].n!==n&&!y[0].num));
+  if(!lista.length)aviso=`Não há texto em vigor para o art. ${esc(n)} nesta lei (revogado, vetado ou inexistente).`;
+ }else if(L.id==='d1171'&&/^[ivx]+$/i.test(q)){
+  lista=arts.filter(([a])=>a.n===q.toUpperCase());
+  if(!lista.length)aviso='Inciso não encontrado.';
+ }else{
+  const frase=semAcento(q);termos=[frase];curto=true;
+  lista=arts.filter(([a])=>semAcento(a.t).includes(frase));
+  const palavras=frase.split(/\s+/).filter(x=>x.length>2);
+  if(!lista.length&&palavras.length>1){termos=palavras;lista=arts.filter(([a])=>{const b=semAcento(a.t);return palavras.every(p=>b.includes(p))})}
+  if(!lista.length)aviso='Nada encontrado nesta lei. Tente outra palavra ou o número do artigo.';
+ }
+ const total=lista.length;
+ return (aviso?`<div class="alert">${aviso}</div>`:'')
+  +(q&&total?`<p class="mut" style="margin-bottom:8px">${total} resultado${total>1?'s':''}</p>`:'')
+  +lista.slice(0,leiMax).map(([a,i])=>cardArt(a,i,termos,curto)).join('')
+  +(total>leiMax?`<button class="btn sec full" onclick="leiMax+=15;pintarLeis()">Mostrar mais (${total-leiMax})</button>`:'')
+  +`<p class="mut" style="margin-top:12px">Texto copiado do <a href="${L.url}" target="_blank" rel="noopener">planalto.gov.br</a> em ${LEIS.baixado.split('-').reverse().join('/')}, sem os trechos revogados. Leis mudam: confira na fonte antes da prova.</p>`;
+}
+function pintarLeis(){const e=document.getElementById('lRes');if(e)e.innerHTML=resultadosLeis()}
+function telaLeis(){
+ const app=document.getElementById('app');
+ if(!LEIS){
+  app.innerHTML=`<div class="card"><h2>Vade Mecum</h2>${leiErro?`<div class="alert">${leiErro}</div><button class="btn full" onclick="leiErro='';telaLeis()">Tentar de novo</button>`:'<p class="mut">Carregando as leis…</p>'}</div>`;
+  if(!leiErro)carregarLeis();
+  return;
+ }
+ /* a sincronização redesenha a tela: não apagar o campo enquanto se digita */
+ if(document.activeElement&&document.activeElement.id==='lBusca')return;
+ app.innerHTML=`<div class="card"><h2>Vade Mecum</h2>
+ <select id="lLei" onchange="leiId=this.value;localStorage.setItem('rumo_lei',leiId);leiMax=15;pintarLeis()">${LEIS.leis.map(l=>`<option value="${l.id}" ${l.id===leiAtual().id?'selected':''}>${esc(l.nome)}</option>`).join('')}</select>
+ <input id="lBusca" type="search" enterkeyhint="search" style="margin-top:8px" placeholder="Nº do artigo ou palavra" value="${esc(leiBusca)}" oninput="leiBusca=this.value;leiMax=15;pintarLeis()" onkeydown="if(event.key==='Enter')this.blur()"></div>
+ <div id="lRes">${resultadosLeis()}</div>`;
 }
 
 /* ===================== SEMANA / CASAL ===================== */
