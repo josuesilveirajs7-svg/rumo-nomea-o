@@ -239,12 +239,12 @@ function cabecalho(){
  const p=P();
  document.getElementById('hSub').innerHTML=p?`<span class="dot ${syncStatus==='ok'?'on':syncStatus==='erro'?'err':''}"></span>${esc(p.nome)} · ${esc(TRILHAS[p.trilha]?.nome||'Personalizada')}`:'';
 }
-const ABAS=[['hoje','📅','Hoje'],['resumo','🔎','Resumo'],['materias','📚','Matérias'],['rotina','⏰','Rotina'],['questoes','✅','Questões'],['semana','📈','Semana'],['editais','📰','Editais']];
+const ABAS=[['hoje','📅','Hoje'],['resumo','🔎','Resumo'],['mapas','🧠','Mapas'],['materias','📚','Matérias'],['rotina','⏰','Rotina'],['questoes','✅','Questões'],['semana','📈','Semana'],['editais','📰','Editais']];
 function render(){
  if(!EU){telaPerfil();return}
  document.getElementById('nav').innerHTML=ABAS.map(([k,i,n])=>`<button class="${ABA===k?'on':''}" onclick="ABA='${k}';render();scrollTo(0,0)"><span>${i}</span>${n}</button>`).join('');
  cabecalho();
- ({hoje:telaHoje,resumo:telaResumo,materias:telaMaterias,rotina:telaRotina,questoes:telaQuestoes,semana:telaSemana,editais:telaEditais})[ABA]();
+ ({hoje:telaHoje,resumo:telaResumo,mapas:telaMapas,materias:telaMaterias,rotina:telaRotina,questoes:telaQuestoes,semana:telaSemana,editais:telaEditais})[ABA]();
 }
 function telaPerfil(){
  document.getElementById('nav').innerHTML='';
@@ -454,11 +454,14 @@ function formatar(t){
  }
  return h+(lista?'</ul>':'');
 }
-async function resumoIA(tema,chaveIA){
+function resumoIA(tema,chaveIA){
  const pedido=`Você é professor de cursinho para concursos públicos de nível médio no Brasil. Escreva em português um resumo direto, para ler no celular, sobre o assunto: "${tema}". Use exatamente estes títulos com ##: O que é; Pontos principais; Exemplo; Como cai na prova; Pegadinhas; Para memorizar. Use listas com "-". No máximo 400 palavras. Não invente leis, artigos, datas nem números: se não tiver certeza, avise. Não coloque links.`;
+ return chamarIA(pedido,chaveIA);
+}
+async function chamarIA(pedido,chaveIA,config){
  let ultimo=0;
  for(const m of MODELOS){
-  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':chaveIA},body:JSON.stringify({contents:[{parts:[{text:pedido}]}]})});
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':chaveIA},body:JSON.stringify({contents:[{parts:[{text:pedido}]}],generationConfig:config})});
   if(r.ok){
    const d=await r.json();
    const txt=(d.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('').trim();
@@ -494,7 +497,9 @@ function telaResumo(){
  document.getElementById('app').innerHTML=`
  <div class="card"><h2>Resumo de um assunto</h2>
  <input id="rTema" placeholder="Ex.: crase, atos administrativos" value="${esc(rTema)}" oninput="rTema=this.value" onkeydown="if(event.key==='Enter'){this.blur();buscarResumo()}">
- <button class="btn full" onclick="buscarResumo()" ${rOcupado?'disabled':''}>${rOcupado?'Gerando resumo…':'Gerar resumo'}</button></div>
+ <button class="btn full" onclick="buscarResumo()" ${rOcupado?'disabled':''}>${rOcupado?'Gerando…':'Gerar resumo'}</button>
+ <button class="btn sec full" onclick="gerarMapa()" ${rOcupado?'disabled':''}>🧠 Gerar mapa mental</button></div>
+ ${mapaNovo?cardNovoMapa():''}
  ${rErro?`<div class="alert">${esc(rErro)}</div>`:''}
  ${a?`<div class="card"><div class="big" style="font-size:19px">${esc(a.tema)}</div><p class="mut" style="margin-bottom:8px">${esc(a.fonte)} · confira no seu material antes de decorar</p>
  ${formatar(a.texto)}
@@ -507,6 +512,64 @@ function telaResumo(){
  <label>2. Cole a chave aqui</label><input id="rChave" type="password" autocomplete="off">
  <button class="btn ok full" onclick="salvarChaveIA()">Salvar chave</button>
  <p class="mut" style="margin-top:8px">A chave fica só neste celular. No plano grátis o Google pode usar o que for digitado, então escreva só o assunto.</p>`}</div>`;
+}
+
+/* ===================== MAPAS MENTAIS ===================== */
+let mapaNovo=null,mapaAberto='',filtroMapa='';
+const CORES=['#2563eb','#0b7a5c','#b45309','#7c3aed','#be123c','#0e7490'];
+function lerMapa(txt){
+ const d=JSON.parse(txt.replace(/^```(?:json)?\s*|\s*```$/g,''));
+ const ramos=(Array.isArray(d.ramos)?d.ramos:[]).map(r=>({titulo:String(r.titulo||''),itens:(Array.isArray(r.itens)?r.itens:[]).map(String).slice(0,6)})).filter(r=>r.titulo).slice(0,7);
+ if(!ramos.length)throw 0;return ramos;
+}
+async function gerarMapa(){
+ const tema=rTema.trim();
+ if(rOcupado)return;
+ if(!tema)return toast('Digite um assunto');
+ const k=localStorage.getItem('rumo_gemini');
+ if(!k)return toast('Primeiro ative a IA com a sua chave');
+ rOcupado=true;rErro='';mapaNovo=null;verResumo();
+ const base=rAtual&&rAtual.tema.toLowerCase()===tema.toLowerCase()?` Use como base este resumo:\n${rAtual.texto}`:'';
+ const pedido=`Monte um mapa mental em português para estudo de concurso público de nível médio sobre: "${tema}". Responda só com JSON no formato {"ramos":[{"titulo":"","itens":[""]}]}. Use de 4 a 6 ramos, com 2 a 4 itens cada. Títulos de até 4 palavras e itens de até 10 palavras. Não invente leis, artigos, datas nem números.${base}`;
+ try{
+  const txt=await chamarIA(pedido,k,{responseMimeType:'application/json'});
+  let ramos;try{ramos=lerMapa(txt)}catch(e){throw new Error('A IA mandou um mapa incompleto. Tente de novo.')}
+  mapaNovo={tema,ramos};
+ }catch(e){rErro=!navigator.onLine?'Sem internet.':e instanceof TypeError?'Falha de conexão. Tente de novo.':e.message}
+ rOcupado=false;verResumo();
+}
+function desenharMapa(m){
+ return`<div style="text-align:center"><span style="display:inline-block;background:var(--pri);color:#fff;font-weight:800;border-radius:20px;padding:8px 16px">${esc(m.tema)}</span></div>
+ ${m.ramos.map((r,i)=>{const c=CORES[i%CORES.length];return`<div style="margin-top:12px"><span style="display:inline-block;background:${c};color:#fff;font-weight:700;font-size:14px;border-radius:10px;padding:5px 11px">${esc(r.titulo)}</span>
+ <div style="margin-left:14px;border-left:3px solid ${c}">${r.itens.map(t=>`<div style="display:flex;align-items:center;margin-top:6px"><i style="flex:0 0 14px;height:3px;background:${c}"></i><span style="border:1.5px solid ${c};border-radius:8px;padding:4px 9px;font-size:13px">${esc(t)}</span></div>`).join('')}</div></div>`}).join('')}`;
+}
+function opcoesMateria(sel){
+ const nomes=P().materias.map(m=>m.nome);if(sel&&!nomes.includes(sel))nomes.push(sel);if(!nomes.includes('Outros'))nomes.push('Outros');
+ return nomes.map(n=>`<option value="${esc(n)}" ${n===sel?'selected':''}>${esc(n)}</option>`).join('');
+}
+function cardNovoMapa(){
+ return`<div class="card">${desenharMapa(mapaNovo)}
+ <label>Salvar na matéria</label><select id="mMat">${opcoesMateria(localStorage.getItem('rumo_ultmat')||'')}</select>
+ <button class="btn ok full" onclick="salvarMapa()">Salvar em Mapas</button>
+ <button class="btn sec full" onclick="mapaNovo=null;telaResumo()">Descartar</button>
+ <p class="mut" style="margin-top:6px">Feito por IA: confira no seu material.</p></div>`;
+}
+function salvarMapa(){
+ const materia=document.getElementById('mMat').value,p=P();
+ (p.mapas=p.mapas||[]).unshift({id:uid(),materia,data:hojeISO(),...mapaNovo});
+ localStorage.setItem('rumo_ultmat',materia);mapaNovo=null;salvar();telaResumo();toast('Mapa salvo ✓');
+}
+function moverMapa(id,v){P().mapas.find(x=>x.id===id).materia=v;if(filtroMapa)filtroMapa=v;salvar();telaMapas()}
+function apagarMapa(id){if(!confirm('Apagar este mapa?'))return;P().mapas=P().mapas.filter(x=>x.id!==id);mapaAberto='';salvar();telaMapas()}
+function telaMapas(){
+ const mapas=P().mapas||[],materias=[...new Set(mapas.map(m=>m.materia))].sort((a,b)=>a.localeCompare(b));
+ if(!materias.includes(filtroMapa))filtroMapa='';
+ const nome=filtroMapa;
+ document.getElementById('app').innerHTML=!mapas.length?`<div class="card"><h2>Seus mapas mentais</h2><p class="mut">Nenhum mapa salvo ainda. Na aba Resumo, digite um assunto e toque em "Gerar mapa mental".</p></div>`:`
+ <div class="tabs"><button class="${nome?'':'on'}" onclick="filtroMapa='';telaMapas()">Todas</button>${materias.map((n,i)=>`<button class="${nome===n?'on':''}" data-i="${i}">${esc(n)} (${mapas.filter(m=>m.materia===n).length})</button>`).join('')}</div>
+ ${materias.filter(n=>!nome||n===nome).map(n=>`<p class="mut" style="margin:14px 0 6px 4px;font-weight:700">${esc(n)}</p>${mapas.filter(m=>m.materia===n).map(m=>`<div class="card"><div class="row sp"><b>${esc(m.tema)}</b><button class="btn sec sm" onclick="mapaAberto=mapaAberto==='${esc(m.id)}'?'':'${esc(m.id)}';telaMapas()">${mapaAberto===m.id?'Fechar':'Abrir'}</button></div>
+ ${mapaAberto===m.id?`<div style="margin-top:12px">${desenharMapa(m)}</div><label>Matéria</label><select onchange="moverMapa('${esc(m.id)}',this.value)">${opcoesMateria(m.materia)}</select><button class="btn bad sm" style="margin-top:10px" onclick="apagarMapa('${esc(m.id)}')">Apagar mapa</button>`:''}</div>`).join('')}`).join('')}`;
+ document.querySelectorAll('.tabs [data-i]').forEach(b=>b.onclick=()=>{filtroMapa=materias[b.dataset.i];telaMapas()});
 }
 
 /* ===================== SEMANA / CASAL ===================== */
